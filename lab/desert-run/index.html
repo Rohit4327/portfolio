@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desert Run</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f0f10; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  /* always 9:16, the largest that fits, so the framing matches the reference on any screen */
+  #stage { position: relative; height: min(100vh, calc(100vw * 16 / 9)); aspect-ratio: 9 / 16; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="stage" role="img" aria-label="Animated scene: a red vintage car drives across the desert in four camera shots"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
