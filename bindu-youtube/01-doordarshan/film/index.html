@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Doordarshan ki aankh</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:100vw;height:auto;max-height:100vh;object-fit:contain}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="core.js"></script><script src="scenes.js"></script>
+<script>
+SCENES.sort((a,b)=>a.a-b.a);
+window.__film={DUR,FPS,render:t=>frame(Math.min(t,DUR-1e-4)),cues:()=>CUES,scenes:()=>SCENES.map(s=>[s.a,s.b])};
+document.fonts.load('700 40px "Inter Display"').then(()=>document.fonts.load('300 40px "Inter Display"')).then(()=>{frame(0);window.__filmReady=true;
+ if(!location.search.includes('capture')){const t0=performance.now();const loop=()=>{frame(((performance.now()-t0)/1000)%DUR);requestAnimationFrame(loop)};loop()}});
+</script></body></html>
