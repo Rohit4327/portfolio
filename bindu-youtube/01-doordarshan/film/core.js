@@ -45,15 +45,36 @@ function pawn(x,y,s=1,c=WH,a=1){if(a<=0||s<=0)return;ctx.save();ctx.globalAlpha*
 function tv(x,y,w,{on=0,c=WH,legs=true,ant=false,lw=6}={}){const h=w*.74;box(x-w/2,y-h/2,w,h,w*.09,{stroke:c,lw});box(x-w*.4,y-h*.38,w*.62,h*.76,w*.06,{stroke:c,lw:lw*.6,fill:on>0?`rgba(244,241,234,${.10*on})`:null});
  circle(x+w*.36,y-h*.2,w*.035,c);circle(x+w*.36,y,w*.035,c);if(legs){line(x-w*.28,y+h/2,x-w*.36,y+h/2+w*.12,c,lw);line(x+w*.28,y+h/2,x+w*.36,y+h/2+w*.12,c,lw)}
  if(ant){line(x,y-h/2,x-w*.14,y-h/2-w*.17,c,lw*.7);line(x,y-h/2,x+w*.14,y-h/2-w*.17,c,lw*.7)}return{sx:x-w*.09,sy:y,sw:w*.62,sh:h*.76}}
-// the two curves. Each is a lune (big circle minus an offset circle); the second is the first turned 180 degrees.
-function lunePath(R){const cx=R*.12,cy=R*.43,r=R*1.02,d=Math.hypot(cx,cy),a=(R*R-r*r+d*d)/(2*d),al=Math.acos(a/R),ph=Math.atan2(cy,cx);
- const p1={x:R*Math.cos(ph+al),y:R*Math.sin(ph+al)},p2={x:R*Math.cos(ph-al),y:R*Math.sin(ph-al)};
- ctx.beginPath();ctx.arc(0,0,R,ph+al,ph-al+Math.PI*2,false);ctx.arc(cx,cy,r,Math.atan2(p2.y-cy,p2.x-cx),Math.atan2(p1.y-cy,p1.x-cx),true);ctx.closePath()}
-// mark(x,y,R): p1,p2 = draw progress of each curve (wipe), sep = pull the curves apart, rot = spin, pupil = draw the centre disc (else the bindu sits there)
-function mark(x,y,R,{p1=1,p2=1,sep=0,rot=0,c=WH,a=1,pupil=false,pc=WH,sy=1,rot2=Math.PI}={}){if(a<=0||R<=0)return;ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);ctx.scale(1,sy);ctx.rotate(rot);ctx.fillStyle=c;
- [[p1,0,-1],[p2,rot2,1]].forEach(([p,r,dir])=>{if(p<=0)return;ctx.save();ctx.rotate(r);ctx.translate(0,-sep*R);if(p<1){ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R*1.6,Math.PI*.8,Math.PI*.8+p*Math.PI*1.25);ctx.closePath();ctx.clip()}lunePath(R);ctx.fill();ctx.restore()});
- if(pupil)circle(0,0,R*.27,pc);ctx.restore()}
-const PUP=.27;
+// images: the supplied Doordarshan logo cut into its two curves and its disc, photos, and tinted copies
+const IMG={},TINT={};
+const loadImg=(k,src)=>new Promise(r=>{const im=new Image();im.onload=()=>{IMG[k]=im;r()};im.onerror=()=>r();im.src=src});
+function tint(k,c){if(c===WH)return IMG[k];const id=k+c;if(!TINT[id]){const im=IMG[k],o=new OffscreenCanvas(im.width,im.height),x=o.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=c;x.fillRect(0,0,o.width,o.height);TINT[id]=o}return TINT[id]}
+// the logo sits in a 1280 x 1030 box; its disc is centred at (647.5, 495.7) with radius 227. R = half the logo's width.
+const LG={w:1280,h:1030,cx:647.5,cy:495.7},PUP=227/640;
+// mark(x,y,R): p1,p2 = draw progress of each curve (wipe), sep = pull the curves apart, rot = spin,
+// pupil = show the logo's own disc (otherwise the bindu sits there), rot2 = PI is the real logo, 0 lays curve 2 on curve 1
+function mark(x,y,R,{p1=1,p2=1,sep=0,rot=0,c=WH,c2=null,a=1,pupil=false,pc=WH,sy=1,rot2=Math.PI}={}){if(a<=0||R<=0||!IMG.c1)return;const s=R/640;ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);ctx.scale(1,sy);ctx.rotate(rot);
+ [[p1,'c1',-1,.88,c],[p2,'c2',1,1.88,c2||c]].forEach(([p,k,dir,a0,col],i)=>{if(p<=0)return;ctx.save();if(i)ctx.rotate(rot2-Math.PI);ctx.translate(0,dir*sep*R);
+  if(p<1){ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R*1.7,Math.PI*a0,Math.PI*a0+p*Math.PI*1.9);ctx.closePath();ctx.clip()}
+  ctx.drawImage(tint(k,col),-LG.cx*s,-LG.cy*s,LG.w*s,LG.h*s);ctx.restore()});
+ if(pupil)ctx.drawImage(tint('disc',pc),-LG.cx*s,-LG.cy*s,LG.w*s,LG.h*s);ctx.restore()}
+// where the pen is while a curve is being drawn (i = 0 or 1, p = progress)
+function penAt(x,y,R,i,p){const a=Math.PI*(i?1.88:.88)+p*Math.PI*1.9,f=p<.62?1:lerp(1,.42,(p-.62)/.38);return{x:x+Math.cos(a)*R*f,y:y+Math.sin(a)*R*.8*f}}
+// a real photo on a card, with its credit underneath
+function photo(k,cx,cy,w,h,t,tin,{credit='',tout=1e9}={}){const im=IMG[k];if(!im||t<tin||t>=tout)return;const q=pop(t,tin,.5)*(1-eio(prog(t,tout-.25,.25)));if(q<=0)return;ctx.save();ctx.translate(cx,cy);ctx.scale(q,q);ctx.save();rr(-w/2,-h/2,w,h,18);ctx.clip();
+ const sc=Math.max(w/im.width,h/im.height),zoom=1+.04*prog(t,tin,6);ctx.drawImage(im,-im.width*sc*zoom/2,-im.height*sc*zoom/2,im.width*sc*zoom,im.height*sc*zoom);ctx.restore();box(-w/2,-h/2,w,h,18,{lw:4});
+ if(credit)txt(credit,-w/2,h/2+34,20,{w:400,c:GR});ctx.restore()}
+// India, from state outlines (lon/lat), with pins
+const MAPC={lon:82.8,lat:22.6};
+const proj=(lon,lat,m)=>({x:m.x+(lon-MAPC.lon)*.92*m.h/29.5,y:m.y-(lat-MAPC.lat)*m.h/29.5});
+function india(m,t,tin,{a=1}={}){const u=eo(prog(t,tin,1.0));if(u<=0)return;ctx.save();ctx.globalAlpha*=a;ctx.strokeStyle=GR;ctx.lineWidth=2;ctx.lineJoin='round';ctx.fillStyle='rgba(244,241,234,.045)';
+ INDIA.forEach((r,ri)=>{const n=Math.max(2,Math.floor(r.length*u));ctx.beginPath();for(let i=0;i<n;i++){const q=proj(r[i][0],r[i][1],m);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}if(u>=1){ctx.closePath();ctx.fill()}ctx.stroke()});ctx.restore()}
+function pin(q,name,t,tin,{side=1,c=WH,size=28}={}){const k=pop(t,tin,.45);if(k<=0)return;ring(q.x,q.y,14*k,c,4);const p=((t-tin)*.7)%1;ring(q.x,q.y,14+p*40,c,2,(1-p)*.6);
+ if(name){const w=tw(name,F(600,size));line(q.x+side*18,q.y,q.x+side*44,q.y,c,2,k);txt(name,q.x+side*54-(side<0?w:0),q.y+size*.35,size,{w:600,c,a:k})}}
+// a dashed arc between two map points; arcPt returns the point at progress u
+function arcPt(a,b,u,lift=.22){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,d=Math.hypot(b.x-a.x,b.y-a.y),nx=-(b.y-a.y)/d,ny=(b.x-a.x)/d,cx=mx+nx*d*lift,cy=my+ny*d*lift;return{x:(1-u)*(1-u)*a.x+2*(1-u)*u*cx+u*u*b.x,y:(1-u)*(1-u)*a.y+2*(1-u)*u*cy+u*u*b.y}}
+function route(a,b,u,lift=.22){if(u<=0)return;ctx.save();ctx.strokeStyle=WH;ctx.lineWidth=3;ctx.setLineDash([3,12]);ctx.lineCap='round';ctx.beginPath();for(let i=0;i<=40*u;i++){const q=arcPt(a,b,i/40,lift);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)}ctx.stroke();ctx.restore()}
+const CITY={delhi:[77.21,28.61],ahd:[72.57,23.02],south:[76.6,9.6],ne:[94.2,26.1]};
 // faint drifting dot field: the ground is never fully still
 function ground(t){ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(244,241,234,.055)';const g=60,ox=(t*6)%g,oy=(t*3)%g;ctx.beginPath();for(let y=-g;y<H+g;y+=g)for(let x=-g;x<W+g;x+=g){ctx.moveTo(x+ox+2,y+oy);ctx.arc(x+ox,y+oy,2,0,7)}ctx.fill()}
 
@@ -67,6 +88,8 @@ let HEAD=[],CAPS=[],DUR=0,START={x:SC.x,y:SC.y,r:58};
 const HX=110;
 function header(t){for(const h of HEAD){if(t<h.a||t>=h.b)continue;rise([[h.label,GR,400]],HX,128,28,t,h.a,h.b,{weight:400});rise(h.big,HX,206,74,t,h.a+.06,h.b);
  if(h.sub)rise(h.sub,HX,256,28,t,h.a+.25,h.b,{weight:400})}}
+const CHAP=[[0,'Hook'],[15.47,'1959'],[34.14,'Chhat'],[50.91,'1976'],[90.99,'Teen baatein'],[114.36,'Ghoomti aankh'],[134.92,'Safar'],[171.06,'Psychology'],[197.55,'Twist'],[217.84,'Sabak'],[252.43,'Tum']];
+function chapters(t){const x0=HX,x1=W-HX,y=1058;CHAP.forEach((c,i)=>{const a=c[0],b=i+1<CHAP.length?CHAP[i+1][0]:DUR,xa=lerp(x0,x1,a/DUR)+3,xb=lerp(x0,x1,b/DUR)-3;line(xa,y,xb,y,DIM,4);if(t>a)line(xa,y,lerp(xa,xb,clamp((t-a)/(b-a))),y,t<b?WH:GR,4)})}
 function wordmark(t){txt('bindu',W-HX-18,128,34,{w:700,c:GR,align:'right'});circle(W-HX-8,123,5,GR)}
 // captions: each word lands as it is spoken; one accent word per line
 const CAPY=1002,CAPS_SIZE=46;
@@ -83,4 +106,4 @@ function drawDot(t){const p=dotAt(t);const br=1+.035*Math.sin(t*3.2);circle(p.x,
 function frame(t){ground(t);
  for(const sc of SCENES){if(t<sc.a-XF||t>=sc.b+XF)continue;const i=eo(prog(t,sc.a-XF,XF*2)),o=eio(prog(t,sc.b-XF,XF*2));const first=sc===SCENES[0],last=sc===SCENES[SCENES.length-1];
   const a=(first?1:i)*(last?1:1-o);if(a<=0)continue;const k=1-.05*(1-(first?1:i))+.05*(last?0:o);ctx.save();ctx.globalAlpha=a;ctx.translate(SC.x,SC.y);ctx.scale(k,k);ctx.translate(-SC.x,-SC.y);sc.draw(t);ctx.restore()}
- header(t);wordmark(t);drawDot(t);captions(t)}
+ header(t);wordmark(t);chapters(t);drawDot(t);captions(t)}

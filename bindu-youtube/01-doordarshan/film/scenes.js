@@ -53,7 +53,7 @@ HEAD=[
  {a:50.91,b:60.3,label:'1 April 1976',big:[['Alag '],['pehchaan',AC]]},
  {a:60.45,b:66.4,label:'ye kaam mila',big:[['NID',AC],[' Ahmedabad']]},
  {a:66.62,b:75.9,label:'India mein',big:[['har '],['nishaan',AC]],sub:[['matlab har jagah alag',GR,400]]},
- {a:76.02,b:90.8,label:'toh banaye',big:[['do '],['curve',AC]],sub:[['Logo: Prasar Bharati · hamari drawing',GR,400]]},
+ {a:76.02,b:90.8,label:'toh banaye',big:[['do '],['curve',AC]],sub:[['Logo: Doordarshan (Prasar Bharati)',GR,400]]},
  {a:90.99,b:114.2,label:'dhyaan se dekho',big:[['Teen '],['baatein',AC]]},
  {a:114.36,b:134.7,label:'1976 · bina computer',big:[['Ghoomti '],['aankh',AC]]},
  {a:134.92,b:141.2,label:'on air',big:[['1 April '],['1976',AC]]},
@@ -84,6 +84,15 @@ function house(x,y,s,t,{lock=0,tvOn=true,a=1}={}){ctx.save();ctx.globalAlpha*=a;
  pawn(60,-158,1.25);const wob=lock<1?Math.sin(twos(t)*9)*.32*(1-lock):0;ctx.save();ctx.translate(96,-190);ctx.rotate(wob);line(0,0,0,-170,WH,5);for(let i=0;i<4;i++){const w=54-i*9;line(-w,-70-i*30,w,-70-i*30,WH,5)}ctx.restore();
  ctx.restore();return{x:x+(96+Math.sin(wob)*178)*s,y:y+(-190-Math.cos(wob)*178)*s}}
 function strike(x1,y,x2,t,tin,c=WH,lw=7){const u=eo(prog(t,tin,.3));if(u>0)line(x1,y,lerp(x1,x2,u),y,c,lw)}
+// Akashvani Bhavan, New Delhi: tall central block with a mast, two long wings
+function airBuilding(x,y,k,t){ctx.save();ctx.translate(x,y);ctx.scale(k,k);line(-330,150,330,150,WH,5);box(-80,-150,160,300,6,{lw:5});for(let i=0;i<5;i++)line(-52+i*26,-120,-52+i*26,60,GR,4);box(-30,90,60,60,4,{lw:4});
+ [-1,1].forEach(d=>{box(d>0?80:-300,-20,220,170,6,{lw:5});for(let r=0;r<3;r++)for(let c=0;c<6;c++)box((d>0?100:-280)+c*32,2+r*46,18,28,2,{lw:2.5,stroke:GR})});
+ line(0,-150,0,-300,WH,5);line(-26,-230,26,-230,WH,4);line(-18,-262,18,-262,WH,4);for(let i=0;i<3;i++){const p=((twos(t)*.55+i/3)%1);ring(0,-300,16+p*120,WH,3,(1-p)*.7)}ctx.restore()}
+// NID Ahmedabad: a long modular block raised on columns beside the Sabarmati
+function nidBuilding(x,y,k,t){ctx.save();ctx.translate(x,y);ctx.scale(k,k);line(-340,150,340,150,WH,5);box(-300,-70,600,130,4,{lw:5});for(let c=0;c<8;c++){line(-300+c*75,-70,-300+c*75,60,GR,3);box(-282+c*75,-46,40,40,2,{lw:2.5,stroke:GR});box(-282+c*75,6,40,30,2,{lw:2.5,stroke:GR})}
+ for(let c=0;c<9;c++)line(-300+c*75,60,-300+c*75,150,WH,5);box(-300,-104,600,34,4,{lw:4});[-380,390].forEach((tx,i)=>{line(tx,150,tx,70,WH,4);circle(tx,40,44,BG);ring(tx,40,44,WH,4);ring(tx+14,30,18,GR,2)});
+ ctx.strokeStyle=GR;ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=40;i++){const wx=-420+i*21,wy=196+Math.sin(i*.9+t*2)*6;i?ctx.lineTo(wx,wy):ctx.moveTo(wx,wy)}ctx.stroke();ctx.restore()}
+const MAPL={x:520,y:585,h:520};
 const auto=()=>SCENES.forEach((s,i)=>{if(i)cue(s.a-.12,'whoosh',.5)});
 
 // ================= 0 · HOOK =================
@@ -106,13 +115,12 @@ S(12.48,15.47,t=>{const u=eio(prog(t,13.3,1.7)),yr=Math.round(lerp(2026,1959,u))
 for(let i=0;i<14;i++)cue(13.3+i*.12,'tick',.6);cue(15.0,'thud');
 
 // ================= 1 · WORLD BEFORE =================
-S(15.47,23.05,t=>{const x=640,top=380,bot=830;ctx.strokeStyle=WH;ctx.lineWidth=6;ctx.lineJoin='round';ctx.lineCap='round';const g=eo(prog(t,15.5,.7));ctx.beginPath();ctx.moveTo(x-90,bot);ctx.lineTo(x,lerp(bot,top,g));ctx.lineTo(x+90,bot);ctx.stroke();
- for(let i=1;i<5;i++){const y=lerp(bot,top,i/5.2),w=90*(1-i/5.2);if(g>i/5)line(x-w,y,x+w,y,WH,4)}
- for(let i=0;i<3;i++){const p=((twos(t)*.55+i/3)%1);ring(x,top-14,30+p*210,WH,4,(1-p)*.7*g)}
- const k=pop(t,18.2,.5);ctx.save();ctx.translate(1180,700);ctx.scale(k,k);box(-150,-90,300,220,10,{lw:6});txt('ALL INDIA RADIO',0,30,26,{w:600,align:'center',c:GR});ctx.restore();line(790,760,1030,760,WH,4,eo(prog(t,18.6,.4)),[4,14]);
- const k2=pop(t,20.4,.5);if(k2>0){ctx.save();ctx.translate(1500,560);ctx.scale(k2,k2);tv(0,0,210,{on:prog(t,21.2,.4),ant:true});ctx.restore()}},
- t=>({x:640,y:366,r:15}));
-cue(15.5,'rise');cue(17.9,'radio');cue(18.2,'pop');cue(20.4,'pop');cue(21.2,'tvon');
+S(15.47,23.05,t=>{india(MAPL,t,15.5);const dl=proj(...CITY.delhi,MAPL);pin(dl,'Dilli',t,16.93);
+ const bx=1270,by=600;const k=pop(t,17.9,.6);if(k>0){if(IMG.air)photo('air',bx,by-20,560,400,t,17.9,{credit:'Akashvani Bhavan, New Delhi · Wikimedia Commons, CC BY-SA'});else{airBuilding(bx,by,.95*k,t);txt('Akashvani Bhavan · All India Radio',bx,by+215,28,{w:600,c:GR,align:'center',a:k})}}
+ const u=eo(prog(t,18.3,.6));if(u>0)line(dl.x+18,dl.y,lerp(dl.x+18,bx-330,u),lerp(dl.y,by+60,u),GR,2,1,[4,12]);
+ const k2=pop(t,20.6,.5);if(k2>0){ctx.save();ctx.translate(1660,760);ctx.scale(k2,k2);tv(0,0,170,{on:prog(t,21.2,.4),ant:true});ctx.restore()}},
+ t=>{const dl=proj(...CITY.delhi,MAPL);if(t<16.93)return{x:dl.x,y:dl.y-150,r:14};if(t<18.6)return{x:dl.x,y:dl.y,r:10};return IMG.air?{x:1270-300,y:600-240,r:13}:{x:1270,y:600-300*.95,r:13}});
+cue(15.5,'draw');cue(16.93,'ping');cue(17.9,'pop');cue(18.6,'radio');cue(20.6,'pop');cue(21.2,'tvon');
 S(23.05,29.63,t=>{const x0=600,dx=120,y=440;'SMTWTFS'.split('').forEach((d,i)=>{const k=pop(t,23.05+i*.03,.35);const lit=(i===2&&t>23.5)||(i===5&&t>23.9);if(lit)circle(x0+i*dx,y,30*k,WH);else ring(x0+i*dx,y,30*k,GR,4);txt(d,x0+i*dx,y+78,26,{w:600,c:GR,align:'center',a:k})});
  chip('1 ghanta',SC.x,610,t,24.16,{size:36});
  if(t<26.8){chip('serial',800,730,t,25.16,{mark:'x',size:34,c:GR});chip('cricket',1120,730,t,25.8,{mark:'x',size:34,c:GR})}
@@ -148,10 +156,14 @@ S(59.0,60.45,t=>{const k=pop(t,59.02,.4);box(SC.x-150*k,SC.y-150*k,300*k,300*k,2
  t=>({x:SC.x,y:SC.y+12*Math.abs(Math.sin(t*5)),r:22}));
 cue(59.02,'knock');
 const G11=(()=>{const a=[];for(let r=0;r<3;r++)for(let c=0;c<7;c++)a.push({x:SC.x+(c-3)*140,y:480+r*150});return a})(),ME=10;
-S(60.45,66.62,t=>{const dim=1-.75*eio(prog(t,64.5,.5));G11.forEach((g,i)=>{const k=pop(t,60.5+i*.04,.4);if(i===ME){pawn(g.x,g.y+46,1.5*k,WH);return}pawn(g.x,g.y+46,1.5*k,WH,dim)});
+S(60.45,63.2,t=>{india(MAPL,t,60.2);const dl=proj(...CITY.delhi,MAPL),ah=proj(...CITY.ahd,MAPL);pin(dl,'Dilli',t,60.45,{c:GR});const u=eio(prog(t,60.7,1.2));route(dl,ah,u);pin(ah,'Ahmedabad',t,61.9,{side:-1});
+ const k=pop(t,61.9,.6);if(k>0){nidBuilding(1280,590,.9*k,t);txt('National Institute of Design · Ahmedabad',1280,590+230,28,{w:600,c:GR,align:'center',a:k})}},
+ t=>{const dl=proj(...CITY.delhi,MAPL),ah=proj(...CITY.ahd,MAPL),u=eio(prog(t,60.7,1.2));const q=arcPt(dl,ah,u);return{x:q.x,y:q.y,r:10}});
+cue(60.7,'send');cue(61.9,'ping');cue(61.95,'pop');
+S(63.2,66.62,t=>{const dim=1-.75*eio(prog(t,64.5,.5));G11.forEach((g,i)=>{const k=pop(t,63.25+i*.03,.4);pawn(g.x,g.y+46,1.5*k,WH,i===ME?1:dim)});
  label('Devashis Bhattacharyya','student, NID',t,64.86,66.7)},
  t=>t<64.86?{x:G11[ME].x,y:G11[ME].y-70,r:12}:labelStop('Devashis Bhattacharyya','student, NID'));
-for(let i=0;i<8;i++)cue(60.5+i*.1,'pop',.4);cue(64.86,'ping');
+for(let i=0;i<8;i++)cue(63.25+i*.08,'pop',.4);cue(64.86,'ping');
 S(66.62,68.0,t=>{rise('problem',SC.x,SC.y+70,220,t,66.66,68.1,{align:'center'})},t=>({x:SC.x+tw('problem',F(700,220))/2+30,y:SC.y+50,r:20}));
 cue(66.66,'thud');
 const TX=[620,960,1300];
@@ -164,25 +176,28 @@ S(68.0,76.02,t=>{const tin=[71.49,72.3,73.23];TX.forEach((x,i)=>{const k=pop(t,t
  t=>t<71.49?{x:SC.x,y:400,r:14}:t<72.3?{x:TX[0],y:384,r:14}:t<73.23?{x:TX[1],y:384,r:14}:{x:TX[2],y:384,r:14});
 cue(71.49,'pop');cue(72.3,'pop');cue(73.23,'pop');cue(74.15,'ping');cue(74.97,'swipe');
 // the drawing: the bindu is the pen, then the pupil
-const M13=t=>{const a=eio(prog(t,83.3,.7)),b=eio(prog(t,86.7,.7));return{x:lerp(lerp(SC.x,620,a),SC.x-58,b),y:lerp(lerp(SC.y,570,a),SC.y+10,b),R:lerp(lerp(220,150,a),120,b)}};
-S(76.02,90.99,t=>{const m=M13(t),p1=eio(prog(t,78.3,1.1)),p2=eio(prog(t,79.78,.95)),bl=t>82.36&&t<82.8?Math.abs(Math.cos((t-82.36)/.44*Math.PI)):1;
+const M13=t=>{const a=eio(prog(t,83.3,.7)),b=eio(prog(t,86.7,.7));return{x:lerp(lerp(SC.x,560,a),SC.x-58,b),y:lerp(lerp(SC.y,575,a),SC.y+10,b),R:lerp(lerp(250,190,a),150,b)}};
+const MAPR={x:1270,y:585,h:500};
+S(76.02,90.99,t=>{const m=M13(t),p1=eio(prog(t,78.3,1.2)),p2=eio(prog(t,79.78,1.0)),bl=t>82.36&&t<82.8?Math.abs(Math.cos((t-82.36)/.44*Math.PI)):1,away=t>83.9&&t<86.75;
  if(t<78.3)txt('do curve',SC.x,SC.y+30,90,{w:300,c:DIM,align:'center',a:1-prog(t,78.0,.3)});
- mark(m.x,m.y,m.R,{p1,p2,sy:.12+.88*bl});
- if(t>83.3&&t<86.9){const o=1-eio(prog(t,86.6,.3));[['dakshin',84.2,470],['north-east',85.3,640]].forEach(([s,ti,y])=>{const k=pop(t,ti,.45)*o;mark(1160,y,54*k,{pupil:true});chip(s,1390,y,t,ti+.1,{size:32})});txt('= ek hi matlab',1290,790,34,{w:500,c:GR,align:'center',a:eo(prog(t,85.9,.3))*o})}
+ mark(m.x,m.y,m.R,{p1,p2,sy:.12+.88*bl,pupil:away});
+ if(t>83.3&&t<86.9){const o=1-eio(prog(t,86.6,.3));ctx.save();ctx.globalAlpha*=o;india(MAPR,t,83.35);const so=proj(...CITY.south,MAPR),ne=proj(...CITY.ne,MAPR);pin(so,'dakshin',t,84.2,{side:-1});pin(ne,'north-east',t,85.3,{side:-1});route(so,ne,eio(prog(t,84.5,.8)),-.12);
+  mark(so.x+70,so.y+8,40*pop(t,84.3,.4),{pupil:true});mark(ne.x+70,ne.y-36,40*pop(t,85.4,.4),{pupil:true});txt('ek hi matlab',MAPR.x,MAPR.y+290,32,{w:500,c:GR,align:'center',a:eo(prog(t,85.9,.3))});ctx.restore()}
  if(t>86.7){const k=eo(prog(t,86.7,.6));ctx.save();ctx.globalAlpha*=k;tv(SC.x,SC.y+10,640,{ant:true});ctx.restore();chip('dekhna',1480,470,t,87.88,{size:36});chip('aankh',1480,570,t,90.01,{size:36})}},
- t=>{const m=M13(t);if(t<78.3)return{x:m.x-m.R*1.05,y:m.y+40,r:13};
-  if(t<79.5){const a=Math.PI*.8+eio(prog(t,78.3,1.1))*Math.PI*1.25;return{x:m.x+Math.cos(a)*m.R*1.06,y:m.y+Math.sin(a)*m.R*1.06,r:13}}
-  if(t<80.85){const a=Math.PI*1.8+eio(prog(t,79.78,.95))*Math.PI*1.25;return{x:m.x+Math.cos(a)*m.R*1.06,y:m.y+Math.sin(a)*m.R*1.06,r:13}}
+ t=>{const m=M13(t);if(t<78.3){const q=penAt(m.x,m.y,m.R,0,0);return{x:q.x,y:q.y,r:13}}
+  if(t<79.6){const q=penAt(m.x,m.y,m.R,0,eio(prog(t,78.3,1.2)));return{x:q.x,y:q.y,r:13}}
+  if(t<80.85){const q=penAt(m.x,m.y,m.R,1,eio(prog(t,79.78,1.0)));return{x:q.x,y:q.y,r:13}}
+  if(t>83.9&&t<86.75){const so=proj(...CITY.south,MAPR),ne=proj(...CITY.ne,MAPR);if(t<84.5)return{x:so.x,y:so.y,r:10};const q=arcPt(so,ne,eio(prog(t,84.5,.8)),-.12);return{x:q.x,y:q.y,r:10}}
   return pupil(m.x,m.y,m.R)});
-cue(78.3,'draw');cue(79.78,'draw');cue(80.85,'thud',.8);cue(82.36,'blink');cue(84.2,'pop');cue(85.3,'pop');cue(86.7,'whoosh');cue(87.88,'pop');cue(90.01,'ping');
+cue(78.3,'draw');cue(79.78,'draw');cue(80.85,'thud',.8);cue(82.36,'blink');cue(83.35,'draw',.6);cue(84.2,'ping');cue(84.5,'send',.7);cue(85.3,'ping');cue(86.7,'whoosh');cue(87.88,'pop');cue(90.01,'ping');
 
 // ================= STACKED REVEALS =================
-const ML={x:560,y:575,R:190},RX=1290;
+const ML={x:560,y:575,R:220},RX=1290,MAP3={x:1290,y:690,h:370};const AWAY=t=>t>105.2&&t<110.69;
 const big=(s,t,tin,tout,y=430)=>rise(s,RX,y,64,t,tin,tout,{align:'center'});
 const GLY=(i,x,y,s)=>{const k=i%7;ctx.save();ctx.translate(x,y);ctx.strokeStyle=GR;ctx.fillStyle=GR;ctx.lineWidth=3;ctx.beginPath();
  if(k===0)ctx.arc(0,0,s,0,7);else if(k===1)ctx.rect(-s,-s,2*s,2*s);else if(k===2){ctx.moveTo(0,-s);ctx.lineTo(s,s);ctx.lineTo(-s,s);ctx.closePath()}else if(k===3){ctx.moveTo(-s,-s);ctx.lineTo(s,s);ctx.moveTo(s,-s);ctx.lineTo(-s,s)}else if(k===4){ctx.arc(0,0,s,0,3.14);ctx.moveTo(-s,-s*.6);ctx.lineTo(s,-s*.6)}else if(k===5){for(let j=-1;j<2;j++){ctx.moveTo(-s,j*s*.7);ctx.lineTo(s,j*s*.7)}}else{ctx.arc(-s*.4,0,s*.6,0,7);ctx.moveTo(s,0);ctx.arc(s*.4,0,s*.6,0,7)}ctx.stroke();ctx.restore()};
 S(90.99,114.36,t=>{const rot2=t>102.04&&t<104.2?Math.PI*(1-eio(prog(t,102.1,.9))+eio(prog(t,103.5,.6))):Math.PI;
- mark(ML.x,ML.y,ML.R,{rot2});if(t>100.14&&t<104.2){ctx.save();ctx.globalAlpha*=.0;ctx.restore();ring(ML.x,ML.y,ML.R+26,GR,3,.6*eo(prog(t,100.2,.4))*(1-prog(t,103.9,.3)))}
+ mark(ML.x,ML.y,ML.R,{rot2,pupil:AWAY(t)});if(t>100.14&&t<104.2){ctx.save();ctx.globalAlpha*=.0;ctx.restore();ring(ML.x,ML.y,ML.R+30,GR,3,.6*eo(prog(t,100.2,.4))*(1-prog(t,103.9,.3)))}
  // 1
  if(t>=93.23&&t<99.1){txt('1',RX-250,455,150,{w:700,c:DIM,align:'center',a:eo(prog(t,93.23,.3))});big([['0 ',WH],['akshar',WH]],t,94.03,99.1);chip('Hindi',RX-110,560,t,95.95,{mark:'x',size:32,c:GR});chip('English',RX+120,560,t,96.5,{mark:'x',size:32,c:GR});chip('sabka',RX,660,t,97.52,{mark:'v',size:38})}
  // 2
@@ -190,13 +205,15 @@ S(90.99,114.36,t=>{const rot2=t>102.04&&t<104.2?Math.PI*(1-eio(prog(t,102.1,.9))
   const u=eio(prog(t,102.1,.9))-eio(prog(t,103.5,.6));ctx.save();ctx.translate(RX,690);ctx.strokeStyle=WH;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,70,-Math.PI*.9,-Math.PI*.9+u*Math.PI);ctx.stroke();ctx.restore();txt('180°',RX,704,36,{w:600,align:'center',c:GR})}
  // 3
  if(t>=104.35&&t<110.6){txt('3',RX-250,455,150,{w:700,c:DIM,align:'center',a:eo(prog(t,104.35,.3))});big([['14 ',WH],['design',WH]],t,105.29,110.6);
-  for(let i=0;i<14;i++){const c=i%7,r=Math.floor(i/7),x=RX-312+c*104,y=570+r*112,k=pop(t,105.6+i*.09,.4);if(k<=0)continue;const pick=i===9,dim=t>108.61&&!pick?.3:1;ctx.save();ctx.globalAlpha*=dim;ctx.translate(x,y);ctx.scale(k,k);box(-42,-42,84,84,12,{lw:3,stroke:pick?WH:GR});if(pick)mark(0,0,26,{pupil:true});else GLY(i,0,0,18);ctx.restore();if(pick)ring(x,y,64,WH,4,eo(prog(t,108.61,.3)))}
-  label('Indira Gandhi','ne chuna (kehte hain)',t,108.61,110.6,{x:RX,y:860})}
+  if(t<108.5){const o=1-eio(prog(t,108.2,.3));ctx.save();ctx.globalAlpha*=o;india(MAP3,t,105.0);const ah=proj(...CITY.ahd,MAP3),dl=proj(...CITY.delhi,MAP3);pin(ah,'NID',t,105.3,{side:-1,size:24});pin(dl,'Dilli',t,107.6,{size:24});route(ah,dl,eio(prog(t,105.7,1.6)),-.3);
+   for(let i=0;i<14;i++){const u=eio(prog(t,105.7+i*.07,1.5));if(u<=0)continue;const q=u<1?arcPt(ah,dl,u,-.3):{x:dl.x+60+(i%7)*26,y:dl.y-70+Math.floor(i/7)*26};box(q.x-9,q.y-9,18,18,3,{fill:i===9?WH:GR,stroke:null})}ctx.restore()}
+  else{photo('indira',RX-150,655,272,340,t,108.61,{credit:'Photo: Wikimedia Commons, CC0',tout:110.62});const k=pop(t,109.0,.45);ctx.save();ctx.translate(RX+170,655);ctx.scale(k,k);box(-110,-110,220,220,20,{lw:4});mark(0,0,84,{pupil:true});ctx.restore()}
+  label('Indira Gandhi','ne chuna (kehte hain)',t,108.75,110.6,{x:RX,y:912})}
  // 4
  if(t>=110.69){big([['poore desh ka ',WH],['chehra',WH]],t,112.44,114.5,410);const k=pop(t,110.7,.5);ctx.save();ctx.translate(RX,690);ctx.scale(k,k);const s=tv(0,0,360,{ant:true});mark(s.sx,s.sy,70*pop(t,112.44,.5),{pupil:true});ctx.restore()}},
- t=>pupil(ML.x,ML.y,ML.R));
-cue(93.23,'ping');cue(94.03,'thud',.6);cue(95.95,'swipe',.7);cue(96.5,'swipe',.7);cue(97.52,'pop');cue(99.21,'ping');cue(100.14,'thud',.6);cue(102.1,'turn');cue(103.5,'turn',.7);cue(104.35,'ping');cue(105.29,'thud',.6);
-for(let i=0;i<14;i++)cue(105.6+i*.09,'tick',.5);cue(108.61,'stamp');cue(110.7,'pop');cue(112.44,'stamp');
+ t=>{if(!AWAY(t))return pupil(ML.x,ML.y,ML.R);const ah=proj(...CITY.ahd,MAP3),dl=proj(...CITY.delhi,MAP3);if(t<108.6){const q=arcPt(ah,dl,eio(prog(t,105.7,1.5)),-.3);return{x:q.x,y:q.y,r:9}}return labelStop('Indira Gandhi','ne chuna (kehte hain)',{x:RX,y:912})});
+cue(105.7,'send');cue(107.6,'ping');cue(108.61,'paper');cue(93.23,'ping');cue(94.03,'thud',.6);cue(95.95,'swipe',.7);cue(96.5,'swipe',.7);cue(97.52,'pop');cue(99.21,'ping');cue(100.14,'thud',.6);cue(102.1,'turn');cue(103.5,'turn',.7);cue(104.35,'ping');cue(105.29,'thud',.6);
+for(let i=0;i<14;i++)cue(107.2+i*.07,'tick',.5);cue(108.61,'stamp');cue(110.7,'pop');cue(112.44,'stamp');
 
 // ================= ORIGIN 2 · it learns to move =================
 S(114.36,120.12,t=>{const s=tv(SC.x,SC.y+10,640,{ant:true});const rot=t>116.59?(t-116.59)*2.4:0;mark(s.sx,s.sy,120,{rot});chip('computer graphics: 0',1500,430,t,117.9,{size:30,c:GR})},
@@ -212,10 +229,10 @@ S(120.12,129.24,t=>{const cx=820;const k=pop(t,120.2,.5);ctx.save();ctx.translat
  t=>t<124.7&&t>120.3?labelStop('R L Mistry','NID'):pupil(820,700,78));
 cue(120.2,'pop');cue(121.6,'paper');for(let i=0;i<21;i++)cue(124.77+i/5,'shutter',.8);
 const WAVE=(x,t)=>Math.sin(x*.016+t*3)*50*Math.sin(x*.004+t*.7)+Math.sin(x*.045-t*5)*16;
-S(129.24,134.92,t=>{for(let i=0;i<58;i++){const x=400+i*20,h=Math.abs(WAVE(x,twos(t)))+8,k=eo(prog(t,129.3+i*.008,.3));line(x,SC.y-h*k,x,SC.y+h*k,i%2?WH:GR,6)}
- if(t<131.3)label('Pandit Ravi Shankar','dhun',t,129.5,131.3);else label('Ustad Ali Ahmed Hussain Khan','shehnai',t,131.4,135)},
- t=>{const x=lerp(420,1500,prog(t,129.3,5.6));return{x,y:SC.y-Math.abs(WAVE(x,twos(t)))-34,r:14}});
-cue(129.3,'drone',1);
+S(129.24,134.92,t=>{photo('ravi',520,570,340,425,t,129.3,{credit:'Photo: Markgoff2972, CC BY-SA 4.0'});for(let i=0;i<42;i++){const x=780+i*20,h=Math.abs(WAVE(x,twos(t)))+8,k=eo(prog(t,129.5+i*.01,.3));line(x,SC.y-h*k,x,SC.y+h*k,i%2?WH:GR,6)}
+ if(t<131.3)label('Pandit Ravi Shankar','dhun',t,129.5,131.3,{x:1190});else label('Ustad Ali Ahmed Hussain Khan','shehnai',t,131.4,135,{x:1190})},
+ t=>{const x=lerp(790,1590,prog(t,129.5,5.4));return{x,y:SC.y-Math.abs(WAVE(x,twos(t)))-34,r:14}});
+cue(129.3,'paper');cue(129.5,'drone',1);
 
 // ================= 4 · JOURNEY =================
 S(134.92,141.4,t=>{const s=tv(SC.x,SC.y+10,660,{ant:true,on:1});const u=eio(prog(t,137.2,2.2));mark(s.sx,s.sy,125,{rot:(1-u)*7,sep:(1-u)*.5,a:eo(prog(t,135.0,.5))});chip('on air',1510,420,t,137.17,{size:34});chip('black & white',1530,510,t,140.01,{size:30,c:GR})},
@@ -224,12 +241,12 @@ cue(135.0,'tvon');cue(137.2,'spin',1.2);cue(139.4,'lock');cue(140.01,'pop');
 const CONF=Array.from({length:70},(_, i)=>({a:rnd(i)*6.283,v:190+rnd(i+9)*300,s:6+rnd(i+5)*12,c:COL[i%4]}));
 S(141.4,146.1,t=>{const s=tv(SC.x,SC.y+10,660,{ant:true,on:1});const k=eo(prog(t,144.0,.5));
  if(k<1)mark(s.sx,s.sy,125,{rot:Math.sin(t)*.05});
- if(k>0){ctx.save();ctx.globalAlpha*=k;ctx.translate(s.sx,s.sy);ctx.rotate(Math.sin(t)*.05);ctx.fillStyle=COL[3];lunePath(125);ctx.fill();ctx.rotate(Math.PI);ctx.fillStyle=COL[2];lunePath(125);ctx.fill();ctx.restore();
+ if(k>0){mark(s.sx,s.sy,125,{rot:Math.sin(t)*.05,c:COL[3],c2:COL[2],a:k});
   CONF.forEach(c=>{const p=prog(t,144.0,1.8);if(p<=0||p>=1)return;const d=c.v*eo(p);circle(s.sx+Math.cos(c.a)*d,s.sy+Math.sin(c.a)*d*.62,c.s*(1-p),c.c)})}
  chip('1982 · Asian Games',1500,420,t,142.81,{size:30})},
  t=>pupil(SC.x-59,SC.y+10,125));
 cue(141.45,'thud',.7);cue(144.0,'bloom');
-const cmark=(x,y,R,rot=0)=>{ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle=COL[3];lunePath(R);ctx.fill();ctx.rotate(Math.PI);ctx.fillStyle=COL[2];lunePath(R);ctx.fill();ctx.restore()};
+const cmark=(x,y,R,rot=0)=>mark(x,y,R,{rot,c:COL[3],c2:COL[2]});
 S(146.1,149.59,t=>{const s=tv(600,SC.y+20,440,{ant:true,on:1});cmark(s.sx,s.sy,84,Math.sin(t)*.05);rise('Hum Log',900,470,84,t,146.1,149.7);rise('Chitrahaar',900,600,84,t,147.12,149.7);rise('Rangoli',900,730,84,t,147.99,149.7);txt('Sunday subah',900+tw('Rangoli',F(700,84))+26,726,32,{w:400,c:GR,a:eo(prog(t,148.4,.3))})},
  t=>pupil(600-40,SC.y+20,84));
 cue(146.1,'thud',.7);cue(147.12,'thud',.7);cue(147.99,'thud',.7);
@@ -312,7 +329,7 @@ S(224.61,228.5,t=>{mark(640,SC.y+10,170);const u=eio(prog(t,227.3,.8)),x=1280,y=
 cue(227.3,'draw');
 S(228.5,232.53,t=>{const pk=pop(t,229.43,.35);ctx.save();ctx.translate(560,SC.y);ctx.scale(pk,pk);ring(0,0,130,WH,6);box(-52,-62,36,124,6,{fill:WH,stroke:null});box(16,-62,36,124,6,{fill:WH,stroke:null});ctx.restore();
  const u=prog(t,230.26,2.1),n=Math.max(1,5-Math.floor(u*5));if(t>230.2){const x=1260,y=SC.y,k=pop(t,230.26,.35);ring(x,y,210*k,DIM,10);ctx.save();ctx.strokeStyle=WH;ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,210,-1.5708,-1.5708+u*6.283);ctx.stroke();ctx.restore();
-  mark(x,y,120,{p1:eio(prog(u,.05,.4)),p2:eio(prog(u,.45,.4))});circle(x,y,120*PUP*pop(t,230.26+2.1*.85,.2),WH);txt(String(n),x+290,y+50,150,{c:GR,align:'center'})}},
+  mark(x,y,120,{p1:eio(prog(u,.05,.4)),p2:eio(prog(u,.45,.4))});txt(String(n),x+290,y+50,150,{c:GR,align:'center'})}},
  t=>({x:560,y:SC.y-180,r:14}));
 cue(228.5,'ping');cue(229.43,'pause');for(let i=0;i<5;i++)cue(230.26+i*.42,'tick',1);
 const SCRIB=Array.from({length:46},(_,i)=>({x:(rnd(i*3)-.5)*330,y:(rnd(i*7+1)-.5)*300}));
