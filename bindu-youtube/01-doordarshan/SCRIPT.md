@@ -1,5 +1,7 @@
 # Doordarshan: ek student, do curve, pachaas saal
 
+> Superseded for the spoken words by `VO.txt` (v2, mapped to the 9-beat story template). Picture and sound notes below are still the plan and will be re-cut to v2.
+
 Long-form cut of Story 13. Target 5:00, 16:9, 1920 x 1080, 30 fps. Roman Hinglish voiceover, same voice as the reel.
 
 Read it at your normal reel pace with a real pause at every blank line. Chapter breaks get a full second of silence: the dot needs that time to travel.
