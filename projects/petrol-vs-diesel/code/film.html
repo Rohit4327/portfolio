@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url(node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:Marker;src:url(node_modules/@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2)}
+@font-face{font-family:Archivo;font-weight:700;src:url(node_modules/@fontsource/archivo-narrow/files/archivo-narrow-latin-700-normal.woff2)}
+:root{--yellow:#EBC55A;--cream:#F3EBD8;--navy:#14244A;--coral:#E8432F;--ink:#161616;--grey:#CFC6B0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:absolute;width:1080px;height:1920px;overflow:hidden;font-family:Anton;color:var(--ink)}
+.scene{position:absolute;inset:0;overflow:hidden}
+.cam{position:absolute;inset:0;transform-origin:50% 50%}
+.half{position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.15) 30%,transparent 33%);background-size:14px 14px;-webkit-mask-image:linear-gradient(135deg,#000 0%,transparent 45%,transparent 60%,#000 100%)}
+.half.lt{background-image:radial-gradient(rgba(255,255,255,.16) 30%,transparent 33%)}
+.paper{position:absolute;filter:drop-shadow(0 9px 7px rgba(0,0,0,.28))}
+.pin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1}
+.tape{position:absolute;width:150px;height:46px;background:rgba(232,214,160,.78);box-shadow:0 2px 3px rgba(0,0,0,.2)}
+.abs{position:absolute}
+img.noz{position:absolute;filter:drop-shadow(0 12px 9px rgba(0,0,0,.3))}
+svg.mk{position:absolute;inset:0;width:1080px;height:1920px;overflow:visible;pointer-events:none}
+svg.mk path{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.mt{font-family:Marker;position:absolute;line-height:1;white-space:nowrap}
+.cap{font-family:Archivo;font-weight:700;letter-spacing:.06em;text-transform:uppercase;position:absolute;white-space:nowrap}
+svg.car{position:absolute;overflow:visible;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
+#grain{position:absolute;inset:0;width:1080px;height:1920px;mix-blend-mode:multiply;opacity:.2;pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.2) 100%);pointer-events:none}
+.cyl{position:absolute;width:380px;height:760px;border:16px solid var(--ink);border-bottom:none;background:#fff;overflow:hidden}
+.gas{position:absolute;left:0;top:0;width:100%;background:#F6E7A8}
+.piston{position:absolute;left:0;width:100%;height:150px;background:#8b8b8b;border-top:14px solid var(--ink);border-bottom:14px solid var(--ink)}
+.piston:before{content:"";position:absolute;left:0;right:0;top:22px;height:10px;background:var(--ink);box-shadow:0 26px 0 var(--ink)}
+.rod{position:absolute;left:150px;width:48px;height:800px;background:#6d6d6d;border:10px solid var(--ink)}
+.coin{position:absolute;width:150px;height:44px;border-radius:50%;background:#D9A72B;border:7px solid var(--ink);box-shadow:inset 0 -7px 0 #b98717}
+.puff{position:absolute;border-radius:50%;background:#3b3b3b;border:9px solid #fff}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="car"><path d="M10 62 Q8 48 22 44 L52 40 Q70 18 96 16 L132 16 Q152 18 166 40 L184 46 Q194 50 192 62 L192 66 L10 66 Z" fill="currentColor" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
+<path d="M62 40 Q75 25 96 24 L104 24 L104 40 Z M112 24 L130 24 Q146 26 155 40 L112 40 Z" fill="#fff" opacity=".85"/>
+<circle cx="48" cy="66" r="15" fill="#161616" stroke="#fff" stroke-width="5"/><circle cx="154" cy="66" r="15" fill="#161616" stroke="#fff" stroke-width="5"/>
+<circle cx="48" cy="66" r="5" fill="#bbb"/><circle cx="154" cy="66" r="5" fill="#bbb"/></g>
+<filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .2  0 0 0 .9 0"/></filter>
+</defs></svg>
+
+<div id="stage">
+
+<!-- ============ SCENE 1 ============ -->
+<section class="scene" id="s1" style="background:var(--yellow)"><div class="half"></div><div class="cam">
+  <div class="paper" id="s1c" style="left:-40px;top:150px;width:900px;height:150px;transform:rotate(3deg)"><div class="pin" data-torn="9" style="background:var(--coral)"></div></div>
+  <div class="paper" id="s1t" style="left:-30px;top:70px;width:1010px;height:190px;transform:rotate(-3deg)"><div class="pin" data-torn="8" style="background:var(--navy);color:var(--cream);font-size:112px;letter-spacing:.02em">PETROL <span style="color:var(--yellow);font-size:70px;margin:0 22px">VS</span> DIESEL</div></div>
+  <img class="noz" id="s1r" src="nozzle_red.png" style="left:70px;top:330px;height:740px">
+  <img class="noz" id="s1n" src="nozzle_navy.png" style="left:590px;top:330px;height:740px">
+  <div class="paper" id="s1lr" style="left:120px;top:1050px;width:300px;height:96px;transform:rotate(-4deg)"><div class="pin" data-torn="10" style="background:var(--cream);font-size:66px;color:var(--coral)">PETROL</div></div>
+  <div class="paper" id="s1ln" style="left:640px;top:1050px;width:300px;height:96px;transform:rotate(3deg)"><div class="pin" data-torn="10" style="background:var(--cream);font-size:66px;color:var(--navy)">DIESEL</div></div>
+  <div class="cap" id="s1cap" style="left:90px;top:1215px;font-size:44px">Energy in one gallon</div>
+  <div class="abs" id="s1b1" style="left:90px;top:1290px;width:600px;height:120px;background:var(--coral);border:8px solid var(--ink);transform-origin:0 50%"></div>
+  <div class="abs" id="s1b2" style="left:90px;top:1450px;width:678px;height:120px;background:var(--navy);border:8px solid var(--ink);transform-origin:0 50%"></div>
+  <div class="abs" id="s1dash" style="left:690px;top:1270px;width:0;height:330px;border-left:7px dashed var(--ink)"></div>
+  <div class="mt" id="s1p" style="left:600px;top:1625px;font-size:140px;color:var(--ink);transform:rotate(-6deg)">+13%</div>
+  <div class="mt" id="s1q" style="left:690px;top:420px;font-size:500px;color:var(--ink);transform:rotate(8deg)">?</div>
+  <svg class="mk"><path class="draw" id="s1m1" pathLength="1"/><path class="draw" id="s1m2" pathLength="1" d="M585 1690 Q540 1660 560 1590"/><path class="draw" id="s1m3" pathLength="1" d="M538 1614 L560 1582 L590 1606"/></svg>
+</div></section>
+
+<!-- ============ SCENE 2 ============ -->
+<section class="scene" id="s2" style="background:var(--cream)"><div class="half"></div><div class="cam">
+  <div class="paper" id="s2t" style="left:-30px;top:70px;width:900px;height:170px;transform:rotate(2deg)"><div class="pin" data-torn="8" style="background:var(--coral);color:var(--cream);font-size:104px">HOW THEY BURN</div></div>
+  <img class="noz" id="s2r" src="nozzle_red.png" style="left:60px;top:270px;height:300px">
+  <img class="noz" id="s2n" src="nozzle_navy.png" style="left:560px;top:270px;height:300px">
+  <div class="paper" id="s2lr" style="left:215px;top:400px;width:270px;height:90px;transform:rotate(-3deg)"><div class="pin" data-torn="10" style="background:var(--coral);color:#fff;font-size:60px">PETROL</div></div>
+  <div class="paper" id="s2ln" style="left:705px;top:400px;width:270px;height:90px;transform:rotate(3deg)"><div class="pin" data-torn="10" style="background:var(--navy);color:#fff;font-size:60px">DIESEL</div></div>
+  <div class="abs" id="s2plug" style="left:264px;top:560px;width:52px;height:110px;background:var(--ink)"><div class="abs" style="left:18px;top:100px;width:16px;height:46px;background:#999;border:4px solid var(--ink)"></div></div>
+  <div class="cyl" id="s2c1" style="left:100px;top:620px"><div class="gas" id="s2g1"></div><div class="piston" id="s2p1"><div class="rod" style="top:136px"></div></div></div>
+  <div class="cyl" id="s2c2" style="left:600px;top:620px"><div class="gas" id="s2g2"></div><div class="piston" id="s2p2"><div class="rod" style="top:136px"></div></div></div>
+  <svg class="abs" id="s2sp" style="left:170px;top:650px;width:240px;height:240px;overflow:visible" viewBox="-120 -120 240 240"><polygon class="star" data-r1="118" data-r2="52" data-n="10" fill="#FFD23A" stroke="#161616" stroke-width="8" stroke-linejoin="round"/></svg>
+  <svg class="abs" id="s2f1" style="left:130px;top:650px;width:320px;height:320px;overflow:visible" viewBox="-160 -160 320 320"><polygon class="star" data-r1="150" data-r2="88" data-n="9" fill="#E8432F" stroke="#161616" stroke-width="8" stroke-linejoin="round"/><polygon class="star" data-r1="84" data-r2="46" data-n="8" fill="#FFD23A"/></svg>
+  <svg class="abs" id="s2f2" style="left:630px;top:600px;width:320px;height:320px;overflow:visible" viewBox="-160 -160 320 320"><polygon class="star" data-r1="158" data-r2="90" data-n="11" fill="#E8432F" stroke="#161616" stroke-width="8" stroke-linejoin="round"/><polygon class="star" data-r1="88" data-r2="46" data-n="9" fill="#FFD23A"/></svg>
+  <div class="mt" id="s2a" style="left:330px;top:545px;font-size:74px;transform:rotate(-7deg);color:var(--coral)">spark!</div>
+  <div class="mt" id="s2b" style="left:650px;top:535px;font-size:66px;transform:rotate(4deg);color:var(--navy)">no spark</div>
+  <div class="mt" id="s2c" style="left:490px;top:940px;font-size:62px;transform:rotate(-90deg);transform-origin:0 0;color:var(--ink)">squeeze</div>
+  <div class="paper" id="s2r1" style="left:140px;top:1440px;width:300px;height:170px;transform:rotate(-2deg)"><div class="pin" data-torn="7" style="background:var(--yellow);flex-direction:column;gap:10px"><div style="font-size:84px">≈ 10 : 1</div><div style="font-family:Archivo;font-size:30px;letter-spacing:.08em">COMPRESSION</div></div></div>
+  <div class="paper" id="s2r2" style="left:640px;top:1440px;width:300px;height:170px;transform:rotate(2deg)"><div class="pin" data-torn="7" style="background:var(--yellow);flex-direction:column;gap:10px"><div style="font-size:84px">≈ 20 : 1</div><div style="font-family:Archivo;font-size:30px;letter-spacing:.08em">COMPRESSION</div></div></div>
+  <div class="paper" id="s2hot" style="left:250px;top:1670px;width:580px;height:130px;transform:rotate(-2deg)"><div class="pin" data-torn="8" style="background:var(--navy);color:var(--cream);font-size:66px">HOT AIR LIGHTS THE FUEL</div></div>
+  <svg class="mk"><path class="draw" id="s2m1" pathLength="1" d="M572 1180 L572 760"/><path class="draw" id="s2m2" pathLength="1" d="M548 800 L572 754 L596 800"/><path class="draw" id="s2m3" pathLength="1" d="M660 610 L950 560" style="stroke:#E8432F;stroke-width:12"/></svg>
+</div></section>
+
+<!-- ============ SCENE 3 ============ -->
+<section class="scene" id="s3" style="background:var(--navy)"><div class="half lt"></div><div class="cam">
+  <div class="paper" id="s3t" style="left:60px;top:80px;width:1060px;height:180px;transform:rotate(-2deg)"><div class="pin" data-torn="8" style="background:var(--yellow);font-size:100px">SAME TANK. FARTHER.</div></div>
+  <div class="paper" id="s3pa" style="left:30px;top:330px;width:1020px;height:720px;transform:rotate(1deg)"><div class="pin" data-torn="3" style="background:var(--cream)"></div></div>
+  <div class="abs road" style="left:70px;top:640px;width:950px;border-top:9px dashed var(--ink)"></div>
+  <div class="abs road" style="left:70px;top:940px;width:950px;border-top:9px dashed var(--ink)"></div>
+  <div class="abs" style="left:70px;top:440px;width:10px;height:520px;background:var(--ink)"></div>
+  <div class="cap" id="s3l1" style="left:100px;top:420px;font-size:46px;color:var(--coral)">Petrol</div>
+  <div class="cap" id="s3l2" style="left:100px;top:720px;font-size:46px;color:var(--navy)">Diesel</div>
+  <svg class="car" id="s3c1" viewBox="-6 -6 212 96" style="left:80px;top:516px;width:260px;color:var(--coral)"><use href="#car"/></svg>
+  <svg class="car" id="s3c2" viewBox="-6 -6 212 96" style="left:80px;top:816px;width:260px;color:var(--navy)"><use href="#car"/></svg>
+  <div class="abs" id="s3stop" style="left:842px;top:480px;width:0;height:480px;border-left:7px dashed var(--coral)"></div>
+  <div class="mt" id="s3p" style="left:440px;top:700px;font-size:120px;color:var(--navy);transform:rotate(-5deg)">+20%</div>
+  <div class="paper" id="s3pb" style="left:40px;top:1110px;width:1000px;height:740px;transform:rotate(-1deg)"><div class="pin" data-torn="3" style="background:var(--cream)"></div></div>
+  <div class="abs" id="s3eu" style="left:390px;top:1150px;width:300px;height:300px;border-radius:50%;background:var(--navy);border:10px solid #fff;box-shadow:0 8px 8px rgba(0,0,0,.3)"></div>
+  <div class="cap" id="s3cap" style="left:0;width:1080px;text-align:center;top:1476px;font-size:52px">Europe bought in</div>
+  <div id="s3grid"></div>
+  <svg class="mk"><path class="draw" id="s3m1" pathLength="1" d="M846 760 L846 790 L1004 790 L1004 760"/></svg>
+</div></section>
+
+<!-- ============ SCENE 4 ============ -->
+<section class="scene" id="s4" style="background:var(--yellow)"><div class="half"></div><div class="cam">
+  <div class="paper" id="s4n" style="left:-20px;top:300px;width:700px;height:150px;transform:rotate(-2deg)"><div class="pin" data-torn="8" style="background:var(--navy)"></div></div>
+  <div class="abs" id="s4y" style="left:70px;top:60px;font-size:330px;line-height:1;color:var(--ink);transform:rotate(-3deg)">2011</div>
+  <div class="cap" id="s4w" style="left:700px;top:330px;font-size:44px;line-height:1.1;white-space:normal;width:330px">Western Europe, new cars</div>
+  <div id="s4grid"></div>
+  <div class="abs" id="s4pc" style="left:80px;top:1150px;font-size:270px;line-height:1;color:var(--navy)"><span id="s4num">0</span>%</div>
+  <div class="paper" id="s4d" style="left:650px;top:1250px;width:390px;height:120px;transform:rotate(3deg)"><div class="pin" data-torn="8" style="background:var(--navy);color:var(--cream);font-size:58px">RAN ON DIESEL</div></div>
+  <div class="paper" id="s4tx" style="left:40px;top:1470px;width:1000px;height:400px;transform:rotate(-1deg)"><div class="pin" data-torn="4" style="background:var(--cream)"></div></div>
+  <div class="cap" id="s4cap" style="left:90px;top:1500px;font-size:50px">Fuel tax per litre</div>
+  <img class="noz" id="s4r" src="nozzle_red.png" style="left:110px;top:1570px;height:270px">
+  <img class="noz" id="s4b" src="nozzle_navy.png" style="left:590px;top:1570px;height:270px">
+  <div id="s4coins"></div>
+  <div class="mt" id="s4less" style="left:620px;top:1500px;font-size:66px;color:var(--navy);transform:rotate(-5deg)">taxed less</div>
+  <svg class="mk"><path class="draw" id="s4m1" pathLength="1"/><path class="draw" id="s4m2" pathLength="1" d="M900 1575 Q930 1640 870 1690" style="stroke-width:7"/><path class="draw" id="s4m3" pathLength="1" d="M860 1650 L866 1694 L908 1680" style="stroke-width:7"/></svg>
+</div></section>
+
+<!-- ============ SCENE 5 ============ -->
+<section class="scene" id="s5" style="background:var(--coral)"><div class="half"></div><div class="cam">
+  <div class="paper" id="s5t" style="left:-30px;top:70px;width:720px;height:180px;transform:rotate(-3deg)"><div class="pin" data-torn="8" style="background:var(--navy);color:var(--cream);font-size:112px">THE CATCH</div></div>
+  <div class="paper" id="s5pa" style="left:40px;top:330px;width:1000px;height:760px;transform:rotate(1deg)"><div class="pin" data-torn="3" style="background:var(--cream)"></div></div>
+  <svg class="car" id="s5car" viewBox="-6 -6 212 96" style="left:450px;top:760px;width:560px;color:var(--navy)"><use href="#car"/></svg>
+  <div class="abs" id="s5pipe" style="left:420px;top:948px;width:60px;height:22px;background:#888;border:6px solid var(--ink)"></div>
+  <div class="abs" id="s5cloud" style="left:90px;top:520px;width:420px;height:420px;transform-origin:85% 95%">
+    <div class="puff" style="left:210px;top:250px;width:150px;height:150px"></div>
+    <div class="puff" style="left:90px;top:170px;width:210px;height:210px"></div>
+    <div class="puff" style="left:20px;top:50px;width:230px;height:230px"></div>
+    <div class="puff" style="left:170px;top:0px;width:240px;height:240px"></div>
+    <div class="puff" style="left:110px;top:90px;width:220px;height:220px;border:none"></div>
+    <div class="abs" id="s5nox" style="left:92px;top:118px;font-size:120px;color:var(--cream)">NO<span style="font-size:70px">x</span></div>
+  </div>
+  <div class="paper" id="s5bar" style="left:40px;top:470px;width:600px;height:500px;transform:rotate(-3deg)"><div class="pin" style="background:#111;flex-direction:column;gap:26px"><svg width="150" height="130" viewBox="0 0 150 130"><path d="M14 70 L58 112 L138 16" fill="none" stroke="#3CCB6B" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></svg><div style="font-size:74px;color:#3CCB6B;letter-spacing:.04em">TEST PASSED</div></div></div>
+  <div class="mt" id="s5rig" style="left:560px;top:420px;font-size:110px;color:var(--coral);transform:rotate(7deg)">rigged</div>
+  <div class="abs" id="s5y" style="left:70px;top:1120px;font-size:230px;line-height:1;color:var(--cream);transform:rotate(-3deg)">2015</div>
+  <div class="abs" id="s5m" style="left:70px;top:1370px;font-size:210px;line-height:1;color:var(--ink);white-space:nowrap"><span id="s5num">0</span> MILLION</div>
+  <div class="paper" id="s5d" style="left:60px;top:1610px;width:960px;height:120px;transform:rotate(-1deg)"><div class="pin" data-torn="8" style="background:var(--navy);color:var(--cream);font-size:58px">DIESELS BUILT TO CHEAT THE TEST</div></div>
+  <div id="s5grid"></div>
+  <svg class="mk"><path class="draw" id="s5m1" pathLength="1" style="stroke:#E8432F;stroke-width:12"/></svg>
+</div></section>
+
+<!-- ============ SCENE 6 ============ -->
+<section class="scene" id="s6" style="background:var(--cream)"><div class="half"></div><div class="cam">
+  <div class="paper" id="s6t" style="left:-30px;top:60px;width:560px;height:150px;transform:rotate(-3deg)"><div class="pin" data-torn="8" style="background:var(--yellow);font-size:100px">TODAY</div></div>
+  <div id="s6row"></div>
+  <div class="abs" id="s6pc" style="left:80px;top:560px;font-size:230px;line-height:1;color:var(--navy)">8.9%</div>
+  <div class="cap" id="s6cap" style="left:650px;top:620px;font-size:44px;line-height:1.15;white-space:normal;width:400px">of new cars in the EU, 2025</div>
+  <div class="paper" id="s6g" style="left:40px;top:830px;width:1000px;height:420px;transform:rotate(1deg)"><div class="pin" data-torn="4" style="background:var(--yellow)"></div></div>
+  <svg class="mk" id="s6chart"><path d="M120 880 L120 1200 L980 1200" style="stroke-width:7"/><path class="draw" id="s6line" pathLength="1" style="stroke:#14244A;stroke-width:16"/><circle id="s6d1" cx="150" cy="910" r="18" fill="#14244A" stroke="#fff" stroke-width="6"/><circle id="s6d2" cx="950" cy="1157" r="18" fill="#E8432F" stroke="#fff" stroke-width="6"/></svg>
+  <div class="abs" id="s6a" style="left:190px;top:1010px;font-size:84px;color:var(--navy)">55%</div>
+  <div class="cap" id="s6b" style="left:130px;top:1208px;font-size:36px">2011</div>
+  <div class="cap" id="s6c" style="left:900px;top:1208px;font-size:36px">2025</div>
+  <img class="noz" id="s6r" src="nozzle_red.png" style="left:30px;top:1290px;height:480px">
+  <img class="noz" id="s6n" src="nozzle_navy.png" style="left:320px;top:1290px;height:480px;transform-origin:50% 90%">
+  <div class="paper" id="s6e" style="left:600px;top:1340px;width:400px;height:120px;transform:rotate(-3deg)"><div class="pin" data-torn="8" style="background:var(--navy);color:var(--cream);font-size:74px">EFFICIENCY</div></div>
+  <svg class="abs" id="s6tick" style="left:900px;top:1215px" width="150" height="130" viewBox="0 0 150 130"><path d="M14 70 L58 112 L138 16" fill="none" stroke="#2FAE58" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="paper" id="s6tr" style="left:650px;top:1540px;width:380px;height:170px;transform:rotate(3deg)"><div class="pin" data-torn="8" style="background:var(--coral);color:var(--cream);font-size:130px">TRUST</div></div>
+  <div class="cap" id="s6src" style="left:0;width:1080px;text-align:center;top:1815px;font-size:26px;opacity:.6">Sources: US Dept of Energy · ICCT · JATO · EPA · ACEA</div>
+  <svg class="mk"><path class="draw" id="s6m1" pathLength="1"/><path class="draw" id="s6m2" pathLength="1" d="M640 1700 L1045 1560" style="stroke-width:20"/><path class="draw" id="s6m3" pathLength="1" d="M660 1550 L1030 1705" style="stroke-width:20"/></svg>
+</div></section>
+
+<svg id="grain"><rect width="100%" height="100%" filter="url(#gr)"/></svg>
+<div id="vig"></div>
+</div>
+
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function torn(seed,ax,ay){const r=rng(seed*7919+13),p=[];
+  for(let x=0;x<=100;x+=2.5)p.push([x,r()*ay]);
+  for(let y=10;y<=90;y+=8)p.push([100-r()*ax,y]);
+  for(let x=100;x>=0;x-=2.5)p.push([x,100-r()*ay]);
+  for(let y=90;y>=10;y-=8)p.push([r()*ax,y]);
+  return'polygon('+p.map(a=>a[0].toFixed(1)+'% '+a[1].toFixed(1)+'%').join(',')+')'}
+$$('[data-torn]').forEach((e,i)=>e.style.clipPath=torn(i+1,.9,+e.dataset.torn));
+$$('polygon.star').forEach((e,i)=>{const r=rng(i*97+5),n=+e.dataset.n,a=+e.dataset.r1,b=+e.dataset.r2,p=[];
+  for(let k=0;k<n*2;k++){const R=(k%2?b:a)*(.85+r()*.3),t=k/(n*2)*Math.PI*2;p.push((Math.cos(t)*R).toFixed(1)+','+(Math.sin(t)*R).toFixed(1))}
+  e.setAttribute('points',p.join(' '))});
+function mcirc(cx,cy,rx,ry,seed){const r=rng(seed*31+7);let d='';const n=44;
+  for(let i=0;i<=n;i++){const a=-2.3+i/n*1.13*2*Math.PI,k=1+(r()-.5)*.04+i/n*.07;
+    d+=(i?'L':'M')+(cx+Math.cos(a)*rx*k).toFixed(1)+' '+(cy+Math.sin(a)*ry*k).toFixed(1)}return d}
+const car=(x,y,w,col,cls)=>`<svg class="car ${cls}" viewBox="-6 -6 212 96" style="left:${x}px;top:${y}px;width:${w}px;color:${col}"><use href="#car"/></svg>`;
+
+// generated content
+$('#s1m1').setAttribute('d',mcirc(775,1700,215,108,3));
+{let h='';for(let i=0;i<12;i++){const a=i/12*Math.PI*2-Math.PI/2;h+=`<div class="abs st" style="left:${540+Math.cos(a)*105-22}px;top:${1300+Math.sin(a)*105-24}px;font-size:46px;line-height:1;color:#FFD23A">★</div>`}
+ for(let i=0;i<15;i++)h+=car(95+(i%5)*185,1560+Math.floor(i/5)*92,160,'#14244A','g');$('#s3grid').innerHTML=h}
+{let h='';for(let i=0;i<100;i++)h+=car(78+(i%10)*93,520+Math.floor(i/10)*60,84,'#CFC6B0','c'+(i<55?' d':''));$('#s4grid').innerHTML=h}
+{let h='';for(let i=0;i<6;i++)h+=`<div class="coin cr" style="left:300px;top:${1790-i*30}px"></div>`;
+ for(let i=0;i<5;i++)h+=`<div class="coin cb" style="left:760px;top:${1790-i*30}px"></div>`;$('#s4coins').innerHTML=h}
+$('#s4m1').setAttribute('d',mcirc(835,1740,120,120,9));
+{let h='';for(let i=0;i<11;i++)h+=car(60+i*88,1770,84,'#14244A','g');$('#s5grid').innerHTML=h}
+$('#s5m1').setAttribute('d',mcirc(300,700,290,270,5));
+{let h='';for(let i=0;i<10;i++)h+=car(70+(i%5)*192,250+Math.floor(i/5)*130,176,'#14244A','c'+(i==7?' keep':' fade'));$('#s6row').innerHTML=h}
+$('#s6m1').setAttribute('d',mcirc(70+2*192+88,250+130+44,118,70,11));
+{const pts=[[2011,55],[2016,49],[2018,36],[2021,20],[2024,11.9],[2025,8.9]],X=y=>150+(y-2011)/14*800,Y=v=>1200-(v/55)*290;
+ $('#s6line').setAttribute('d',pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(0)+' '+Y(p[1]).toFixed(0)).join(' '))}
+
+gsap.set('.draw',{strokeDasharray:1,strokeDashoffset:1});
+const tl=gsap.timeline({paused:true});
+const pop=(s,t,o={})=>tl.fromTo(s,{scale:0,autoAlpha:0},{scale:1,autoAlpha:1,duration:.4,ease:'back.out(2)',...o},t);
+const drop=(s,t,o={})=>tl.fromTo(s,{y:-90,autoAlpha:0,scale:1.25},{y:0,autoAlpha:1,scale:1,duration:.4,ease:'back.out(1.6)',...o},t);
+const slide=(s,t,x,o={})=>tl.fromTo(s,{x:x,autoAlpha:0},{x:0,autoAlpha:1,duration:.5,ease:'power3.out',...o},t);
+const draw=(s,t,d=.5)=>tl.to(s,{strokeDashoffset:0,duration:d,ease:'power2.inOut'},t);
+const stamp=(s,t)=>tl.fromTo(s,{scale:2.2,autoAlpha:0},{scale:1,autoAlpha:1,duration:.28,ease:'power4.in'},t).to(s,{x:'+=7',duration:.04,yoyo:true,repeat:3},t+.28);
+
+// camera drift + scene pushes
+for(let k=1;k<=6;k++){tl.fromTo(`#s${k} .cam`,{scale:1},{scale:1.045,duration:10.5,ease:'none'},(k-1)*10-.25);
+  if(k>1)gsap.set('#s'+k,{yPercent:100})}
+for(let k=1;k<=5;k++){const T=k*10-.22;
+  tl.fromTo('#s'+k,{yPercent:0},{yPercent:-100,duration:.44,ease:'power3.inOut',immediateRender:false},T);
+  tl.fromTo('#s'+(k+1),{yPercent:100},{yPercent:0,duration:.44,ease:'power3.inOut',immediateRender:false},T)}
+
+// ---- S1 (0-10)
+{const o=0;
+slide('#s1c',o+.05,-900);slide('#s1t',o+.15,-1000);
+pop('#s1r',o+.45,{transformOrigin:'50% 100%'});pop('#s1n',o+.65,{transformOrigin:'50% 100%'});
+drop('#s1lr',o+.8);drop('#s1ln',o+.95);
+tl.from('#s1cap',{autoAlpha:0,x:-40,duration:.3},o+1.3);
+tl.fromTo('#s1b1',{scaleX:0},{scaleX:1,duration:1,ease:'power2.out'},o+1.5);
+tl.fromTo('#s1b2',{scaleX:0},{scaleX:1,duration:1.25,ease:'power2.out'},o+1.7);
+tl.from('#s1dash',{autoAlpha:0,duration:.2},o+2.6);
+pop('#s1p',o+2.3,{rotation:-6});draw('#s1m1',o+2.7,.6);draw('#s1m2',o+3.2,.3);draw('#s1m3',o+3.45,.2);
+tl.to('#s1n',{rotation:3,duration:.12,yoyo:true,repeat:5,ease:'sine.inOut'},o+3.2);
+tl.to('#s1n',{autoAlpha:.14,rotation:10,y:36,filter:'grayscale(1) drop-shadow(0 0 0 rgba(0,0,0,0))',duration:1.6,ease:'power2.inOut'},o+5.4);
+tl.to('#s1ln',{autoAlpha:.3,duration:1},o+5.8);
+pop('#s1q',o+6.3,{rotation:8,duration:.5});
+tl.to('#s1q',{rotation:4,duration:1.4,yoyo:true,repeat:1,ease:'sine.inOut'},o+6.9);}
+
+// ---- S2 (10-20)
+{const o=10;
+slide('#s2t',o+.2,-900);pop('#s2r',o+.4);pop('#s2n',o+.5);drop('#s2lr',o+.55);drop('#s2ln',o+.65);
+tl.from(['#s2c1','#s2c2','#s2plug'],{y:900,duration:.55,ease:'power3.out',stagger:.06},o+.3);
+gsap.set('#s2p1',{top:430});gsap.set('#s2g1',{height:430});gsap.set('#s2p2',{top:430});gsap.set('#s2g2',{height:430});
+gsap.set(['#s2sp','#s2f1','#s2f2'],{autoAlpha:0,scale:0});
+// petrol cycle: compress to 250, spark, burn, push down
+const pet=(t)=>{tl.to('#s2p1',{top:250,duration:.55,ease:'power2.inOut'},t).to('#s2g1',{height:250,duration:.55,ease:'power2.inOut'},t)
+  .to('#s2sp',{autoAlpha:1,scale:1,duration:.12,ease:'back.out(3)'},t+.55).to('#s2sp',{autoAlpha:0,scale:1.5,duration:.25},t+.75)
+  .to('#s2f1',{autoAlpha:1,scale:1,duration:.18,ease:'back.out(2)'},t+.68).to('#s2g1',{backgroundColor:'#F5A24A',duration:.15},t+.68)
+  .to('#s2p1',{top:470,duration:.4,ease:'power3.out'},t+.78).to('#s2g1',{height:470,duration:.4,ease:'power3.out'},t+.78)
+  .to('#s2f1',{autoAlpha:0,scale:.6,duration:.4},t+1.0).to('#s2g1',{backgroundColor:'#F6E7A8',duration:.5},t+1.1)
+  .to('#s2p1',{top:430,duration:.4},t+1.4).to('#s2g1',{height:430,duration:.4},t+1.4)};
+pet(o+.75);pet(o+3.9);pet(o+6.6);
+pop('#s2a',o+1.3,{rotation:-7});pop('#s2r1',o+1.9);
+pop('#s2b',o+2.6,{rotation:4});draw('#s2m3',o+2.9,.3);
+// diesel: long squeeze
+tl.to('#s2p2',{top:70,duration:2.6,ease:'power1.in'},o+3.7).to('#s2g2',{height:70,duration:2.6,ease:'power1.in'},o+3.7)
+  .to('#s2g2',{backgroundColor:'#E8432F',duration:2.6,ease:'power2.in'},o+3.7);
+draw('#s2m1',o+3.9,.6);draw('#s2m2',o+4.4,.2);pop('#s2c',o+4.2,{rotation:-90,transformOrigin:'0 0'});
+pop('#s2r2',o+5.0);
+tl.to('#s2c2',{x:5,duration:.05,yoyo:true,repeat:9},o+5.8);
+tl.to('#s2f2',{autoAlpha:1,scale:1.15,duration:.22,ease:'back.out(2.5)'},o+6.35)
+  .to('#s2p2',{top:500,duration:.45,ease:'power3.out'},o+6.5).to('#s2g2',{height:500,duration:.45,ease:'power3.out'},o+6.5)
+  .to('#s2f2',{scale:1.9,y:120,duration:.45,ease:'power3.out'},o+6.5)
+  .to('#s2f2',{autoAlpha:0,duration:.6},o+7.3).to('#s2g2',{backgroundColor:'#F5A24A',duration:.6},o+6.6);
+drop('#s2hot',o+6.9);}
+
+// ---- S3 (20-30)
+{const o=20;
+slide('#s3t',o+.2,1100);tl.from('#s3pa',{y:-900,autoAlpha:0,duration:.5,ease:'power3.out'},o+.25);
+tl.from(['#s3l1','#s3l2'],{autoAlpha:0,x:-40,duration:.3,stagger:.1},o+.7);
+pop('#s3c1',o+.6);pop('#s3c2',o+.7);
+tl.to('#s3c1',{x:500,duration:2.4,ease:'power2.inOut'},o+1.2);
+tl.to('#s3c2',{x:660,duration:3.2,ease:'power2.inOut'},o+1.2);
+tl.to('#s3c1',{rotation:-2,duration:.1,yoyo:true,repeat:3},o+3.6);
+tl.from('#s3stop',{autoAlpha:0,duration:.2},o+3.7);
+draw('#s3m1',o+4.4,.45);pop('#s3p',o+4.2,{rotation:-5});
+tl.from('#s3pb',{y:900,autoAlpha:0,duration:.5,ease:'power3.out'},o+5.5);
+pop('#s3eu',o+5.9);
+tl.fromTo('#s3grid .st',{scale:0,autoAlpha:0},{scale:1,autoAlpha:1,duration:.25,ease:'back.out(3)',stagger:.05},o+6.1);
+tl.to('#s3eu',{rotation:0,scale:1.06,duration:.2,yoyo:true,repeat:1},o+6.8);
+tl.from('#s3cap',{autoAlpha:0,y:30,duration:.3},o+6.6);
+tl.fromTo('#s3grid .g',{x:-1100,autoAlpha:0},{x:0,autoAlpha:1,duration:.55,ease:'power3.out',stagger:.05},o+6.9);}
+
+// ---- S4 (30-40)
+{const o=30;
+slide('#s4n',o+.2,-800);stamp('#s4y',o+.35);tl.from('#s4w',{autoAlpha:0,x:60,duration:.3},o+.9);
+tl.fromTo('#s4grid .c',{scale:0,autoAlpha:0},{scale:1,autoAlpha:1,duration:.25,ease:'back.out(2)',stagger:{each:.008}},o+.8);
+tl.to('#s4grid .d',{color:'#14244A',duration:.12,stagger:{each:.05}},o+1.9);
+tl.to('#s4grid .d',{y:-10,duration:.1,yoyo:true,repeat:1,stagger:{each:.05}},o+1.9);
+pop('#s4pc',o+1.8,{transformOrigin:'0 100%'});
+const c={v:0};tl.to(c,{v:55,duration:2.75,ease:'none',onUpdate:()=>$('#s4num').textContent=Math.round(c.v)},o+1.9);
+tl.to('#s4pc',{scale:1.12,duration:.15,yoyo:true,repeat:1,transformOrigin:'0 100%'},o+4.65);
+drop('#s4d',o+4.4);
+tl.from('#s4tx',{y:600,autoAlpha:0,duration:.5,ease:'power3.out'},o+5.3);
+tl.from('#s4cap',{autoAlpha:0,duration:.3},o+5.7);pop('#s4r',o+5.7);pop('#s4b',o+5.8);
+tl.fromTo('#s4coins .cr',{y:-500,autoAlpha:0},{y:0,autoAlpha:1,duration:.3,ease:'bounce.out',stagger:.09},o+6.0);
+tl.fromTo('#s4coins .cb',{y:-500,autoAlpha:0},{y:0,autoAlpha:1,duration:.3,ease:'bounce.out',stagger:.09},o+6.3);
+draw('#s4m1',o+7.0,.5);pop('#s4less',o+7.2,{rotation:-5});draw('#s4m2',o+7.4,.3);draw('#s4m3',o+7.65,.15);}
+
+// ---- S5 (40-50)
+{const o=40;
+slide('#s5t',o+.2,-900);tl.from('#s5pa',{y:-1000,autoAlpha:0,duration:.5,ease:'power3.out'},o+.25);
+slide('#s5car',o+.5,700);tl.from('#s5pipe',{autoAlpha:0,duration:.1},o+1);
+tl.to('#s5car',{y:-5,duration:.09,yoyo:true,repeat:60},o+1.0);
+tl.fromTo('#s5cloud .puff',{scale:0,autoAlpha:0},{scale:1,autoAlpha:1,duration:.5,ease:'back.out(1.6)',stagger:.22,transformOrigin:'90% 100%'},o+1.1);
+pop('#s5nox',o+2.2);
+tl.to('#s5cloud',{scale:1.08,duration:.6,yoyo:true,repeat:2,ease:'sine.inOut'},o+2.4);
+stamp('#s5y',o+3.7);
+tl.fromTo('#s5bar',{x:-1200,autoAlpha:1},{x:0,duration:.4,ease:'power4.in'},o+4.6).to('#s5pa',{x:8,duration:.05,yoyo:true,repeat:3},o+5.0);
+pop('#s5m',o+5.3,{transformOrigin:'0 50%'});
+const c={v:0};tl.to(c,{v:11,duration:1.1,ease:'power1.out',onUpdate:()=>$('#s5num').textContent=Math.round(c.v)},o+5.4);
+drop('#s5d',o+6.5);
+tl.fromTo('#s5grid .g',{scale:0,autoAlpha:0},{scale:1,autoAlpha:1,duration:.25,ease:'back.out(2)',stagger:.05},o+6.7);
+tl.to('#s5bar',{x:1300,y:-500,rotation:35,duration:.55,ease:'power3.in'},o+7.6);
+tl.to('#s5cloud',{scale:1.55,duration:.6,ease:'back.out(2)'},o+7.9);
+pop('#s5rig',o+8.1,{rotation:7});draw('#s5m1',o+8.3,.6);}
+
+// ---- S6 (50-60)
+{const o=50;
+slide('#s6t',o+.2,-700);
+tl.fromTo('#s6row .c',{scale:0,autoAlpha:0},{scale:1,autoAlpha:1,duration:.3,ease:'back.out(2)',stagger:.06},o+.4);
+tl.to('#s6row .fade',{color:'#CFC6B0',duration:.25,stagger:.09},o+1.5);
+draw('#s6m1',o+2.3,.5);
+pop('#s6pc',o+2.7,{transformOrigin:'0 100%'});tl.from('#s6cap',{autoAlpha:0,x:40,duration:.3},o+3.0);
+tl.from('#s6g',{x:1100,autoAlpha:0,duration:.45,ease:'power3.out'},o+3.3);
+tl.from('#s6chart',{autoAlpha:0,duration:.2},o+3.6);tl.from(['#s6a','#s6b','#s6c'],{autoAlpha:0,duration:.2},o+3.7);
+tl.from('#s6d1',{scale:0,transformOrigin:'50% 50%',duration:.2},o+3.7);
+draw('#s6line',o+3.8,1.1);tl.from('#s6d2',{scale:0,transformOrigin:'50% 50%',duration:.25,ease:'back.out(3)'},o+4.85);
+pop('#s6r',o+4.6,{transformOrigin:'50% 100%'});pop('#s6n',o+4.7,{transformOrigin:'50% 100%'});
+drop('#s6e',o+5.2);pop('#s6tick',o+5.7);
+stamp('#s6tr',o+7.1);
+draw('#s6m2',o+7.7,.25);draw('#s6m3',o+7.95,.25);
+tl.to('#s6n',{rotation:24,y:26,filter:'grayscale(.9) drop-shadow(0 12px 9px rgba(0,0,0,.3))',duration:.9,ease:'power2.inOut'},o+7.8);
+tl.from('#s6src',{autoAlpha:0,duration:.4},o+8.6);}
+
+tl.to({},{duration:.01},60);
+window.seek=t=>{tl.time(t,false)};
+window.ready=document.fonts.load('40px Anton').then(()=>document.fonts.load('40px Marker')).then(()=>document.fonts.load('700 40px Archivo')).then(()=>Promise.all([...document.images].map(i=>i.decode())));
+</script></body></html>
