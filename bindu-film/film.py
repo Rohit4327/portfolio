@@ -4,7 +4,7 @@ import numpy as np, cv2, skia
 
 V = os.environ.get("SHAPE", "h") == "v"
 W, H = (1080, 1920) if V else (1920, 1080)
-FPS, DUR = 24, 27.0
+FPS, DUR = 24, 28.0
 CX, CY = W / 2, H / 2
 TY = 880 if V else 540          # optical centre for words
 rnd = np.random.RandomState
@@ -535,7 +535,7 @@ def s_end(c, t):
     text(c, s, CX, by + WS * .62, ts, G6, 600, .30, reveal=lambda i: pr(t, E1 + 1.25 + i * .022, E1 + 1.25 + i * .022 + .25), tint=RED)
 
 # ---------- captions for lines that are only spoken ----------
-CAPS = [(8.30, 9.42, "Dhoondhna hai?", True), (19.54, 21.26, "Har bindu mein, ek kahaani.", False)]
+CAPS = [(8.30, 9.42, "Dhoondhna hai?", True), (19.42, 21.26, "Har bindu mein, ek kahaani.", False)]
 def captions(c, t):
     for a, b, s, box in CAPS:
         if a <= t < b:

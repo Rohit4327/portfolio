@@ -1,13 +1,14 @@
 # Bindu brand film
 
-27 seconds, 24 fps, in 16:9 (1920x1080) and 9:16 (1080x1920). One script draws both shapes. The finished MP4s are about 46 MB each, so they are not in this repository.
+28 seconds, 24 fps, in 16:9 (1920x1080) and 9:16 (1080x1920). One script draws both shapes. The finished MP4s are about 48 MB each, so they are not in this repository.
 
 ## Files
 
 | File | Does |
 |---|---|
 | `film.py` | The whole film: one function per scene, timeline table `TL` near the end |
-| `audio.py` | Score, sound effects, voice placement (`AT`), mix to -14 LUFS |
+| `audio.py` | Score, sound effects, mix to -14 LUFS. Cuts one recorded take into lines and places them (`CUT`) |
+| `audio_kokoro.py` | The first version, with a free synthetic voice placed by `AT` |
 | `vo.py` | Voice lines (edit the list `L`) |
 | `fetch.py`, `plates.py`, `mattes.py` | Download the photos, build the launch background and its foreground smoke |
 | `render.sh`, `enc.sh`, `qa.py` | Render, encode, and check contact sheets and flash safety |
@@ -28,11 +29,11 @@ wait
 
 3. `python3 plates.py && python3 mattes.py`
 4. Put static weights of Bricolage Grotesque next to the scripts as `BG500.ttf` to `BG800.ttf`, the Sonic Pi `tabla_*.flac` samples in `tabla/`, and the Kokoro model files in `dl/`.
-5. `python3 vo.py hm_omega && python3 audio.py hm_omega`
+5. Voice and mix: put your take in `vo/take.wav` and run `python3 audio.py`. For the free voice instead: `python3 vo.py hm_omega && python3 audio_kokoro.py hm_omega`
 6. `./render.sh h && ./enc.sh h film-16x9.mp4`, and the same with `v` for the Reel.
 
-## Use your own voice
+## Change the voice
 
-Record the 11 lines as `vo/me_00.wav` to `vo/me_10.wav` (24 kHz mono), run `python3 audio.py me`, then `enc.sh`. The picture does not need to be rendered again.
+Save the new take as `vo/take.wav` (48 kHz mono). In `audio.py`, set each row of `CUT` to the start and end of a line in the take, and the time it should start in the film. Run `python3 audio.py`, then `enc.sh`. The picture does not need to be rendered again.
 
 Sources and licences are in [CREDITS.md](CREDITS.md).

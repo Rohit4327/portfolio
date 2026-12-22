@@ -1,7 +1,7 @@
 """Score + sound design for the Bindu film. Everything synthesised here except CC0 tabla hits (Sonic Pi) and the Kokoro voice."""
 import numpy as np, soundfile as sf, sys
 from scipy.signal import butter, sosfilt, resample_poly, fftconvolve
-SR = 48000; DUR = 27.0; N = int(SR * DUR); rs = np.random.RandomState(7)
+SR = 48000; DUR = 28.0; N = int(SR * DUR); rs = np.random.RandomState(7)
 VOICE = sys.argv[1] if len(sys.argv) > 1 else "hm_omega"
 bus = {k: np.zeros((N, 2)) for k in ("music", "drum", "sfx", "vo", "send")}
 T = lambda d: np.arange(int(SR * d)) / SR
@@ -127,24 +127,29 @@ hit(22.74, .55); put("sfx", whoosh(.62, 200, 8000, .93, .35), 22.74, .34)
 # ==== 9. the dot lands
 hit(23.36, .5, False); put("sfx", whoosh(.62, 500, 3500, .6), 23.46, .12)
 LAND = 24.08; put("sfx", tok(), LAND, .95, 0, .45); put("sfx", tok(), LAND + .2, .22, 0, .4); put("drum", tb("tun1"), LAND, .75, 0, .5)
-put("music", pad([33, 45, 52, 57, 60, 64], 2.8, .02, 2.0, 1500), LAND, .75, 0, .5)
+put("music", pad([33, 45, 52, 57, 60, 64], 3.8, .02, 2.4, 1500), LAND, .75, 0, .5)
 for i, m in enumerate((69, 72, 76, 81)): put("music", pluck(m, 2.4), LAND + .02 + i * .07, .22, -.3 + .2 * i, .6)
 for i in range(26): put("sfx", tick(3600, .010), 24.61 + i * .022, .035, -.4 + .03 * i)
 
-# ==== voice
-AT = [.05, 1.98, 3.95, 8.28, 10.17, 11.95, 15.53, 16.45, 17.41, 19.50, 23.72]
-vad = np.zeros(N)
-for i, t in enumerate(AT):
-    a, s = sf.read(f"vo/{VOICE}_{i:02d}.wav"); a = resample_poly(a, 2, 1); on = np.where(abs(a) > .02 * abs(a).max())[0]; a = a[max(0, on[0] - 400):on[-1] + 2400]
-    a = filt(a, "high", 85); a = a + .30 * filt(a, "high", 3200) + .18 * filt(a, "band", [110, 260]); r = np.sqrt(np.mean(a[abs(a) > .02] ** 2)); a = np.tanh(a / r * .20 * 1.5) / 1.5 * 1.25
-    a *= env(len(a), .004, .03); put("vo", a, t, 1.15, 0, .05); j = int(t * SR); vad[max(0, j - 1500):j + len(a)] = 1; print(f"VO {i} {t:.2f}-{t + len(a) / SR:.2f}")
+# ==== voice: pieces of one recorded take -> (start in take, end in take, time in film)
+TAKE = "vo/take.wav"
+CUT = [(.23, 1.25, .12), (2.67, 4.00, 1.98), (5.15, 6.78, 3.88), (7.14, 8.37, 5.72), (9.32, 10.13, 8.30), (11.00, 11.77, 10.24), (12.81, 14.66, 11.93),
+       (15.47, 15.97, 15.55), (16.52, 17.06, 16.47), (17.67, 18.21, 17.43), (18.97, 20.03, 19.36), (20.46, 21.27, 20.58), (22.18, 22.73, 23.72), (23.40, 24.14, 24.68), (24.58, 25.79, 25.60)]
+vad = np.zeros(N); full, _s = sf.read(TAKE); assert _s == SR
+full = filt(full, "high", 75); full = full + .12 * filt(full, "high", 4500)
+sp = lambda x: np.sqrt(np.mean(x[abs(x) > .02 * abs(x).max()] ** 2))
+ref = np.median([sp(full[int(p * SR):int(q * SR)]) for p, q, _ in CUT])
+for i, (p, q, t) in enumerate(CUT):
+    pre, post = .05, .14; x = full[int((p - pre) * SR):int((q + post) * SR)].copy(); r = sp(full[int(p * SR):int(q * SR)])
+    x *= (ref / r) ** (.8 if i else .9) * (.175 / ref); x = np.tanh(x * 1.5) / 1.5 * 1.12; x *= env(len(x), .02, .10); put("vo", x, t - pre, 1.12, 0, .05)
+    k = int(t * SR); vad[max(0, k - 1500):k + int((q - p) * SR)] = 1; print(f"VO {i:2d} {t:.2f}-{t + q - p:.2f}  raw {20 * np.log10(r):.1f} dB")
 
 # ==== space, ducking, master
 L = int(1.9 * SR); ir = np.stack([rs.normal(0, 1, L), rs.normal(0, 1, L)], 1) * np.exp(-np.arange(L) / SR * 3.6)[:, None]; ir = filt(filt(ir, "high", 250), "low", 6500); ir /= np.sqrt((ir ** 2).sum(0))
 wet = np.stack([fftconvolve(bus["send"][:, c], ir[:, c])[:N] for c in (0, 1)], 1) * .55
 k = np.exp(-np.arange(int(.35 * SR)) / (.09 * SR)); k /= k.sum(); d = fftconvolve(vad, k)[:N]; d = np.clip(np.maximum(d, np.roll(d, -int(.05 * SR))), 0, 1)[:, None]
 lvl = lambda x: np.sqrt((x ** 2).mean())
-m = bus["music"] * .62 * (1 - .52 * d) + bus["drum"] * .55 * (1 - .42 * d) + bus["sfx"] * .55 * (1 - .45 * d) + wet * .6 * (1 - .4 * d) + bus["vo"] * 1.0
+m = bus["music"] * .62 * (1 - .66 * d) + bus["drum"] * .55 * (1 - .55 * d) + bus["sfx"] * .55 * (1 - .60 * d) + wet * .6 * (1 - .5 * d) + bus["vo"] * 1.0
 m = filt(m, "high", 28); m[-int(.35 * SR):] *= np.linspace(1, 0, int(.35 * SR))[:, None] ** 1.5
 import pyloudnorm as pyln
 mt = pyln.Meter(SR); g = 10 ** ((-14 - mt.integrated_loudness(m)) / 20); m *= g
@@ -154,3 +159,8 @@ def limit(x, c=.84):
 for _ in range(3): m = limit(m); m *= 10 ** ((-14 - mt.integrated_loudness(m)) / 20)
 m = np.clip(limit(m), -.89, .89); sf.write("mix.wav", m, SR, subtype="PCM_24"); sf.write("vo_only.wav", bus["vo"] * .8, SR)
 v = vad > 0; print("LUFS", round(mt.integrated_loudness(m), 2), "peak", round(20 * np.log10(abs(m).max()), 2), "VO-over-bed dB", round(20 * np.log10(lvl(bus["vo"][v] * g) / lvl(m[v] - bus["vo"][v] * g)), 1))
+
+from scipy.signal import butter
+bp = lambda x: filt(filt(x.mean(1), "high", 250), "low", 5000)
+A_, B_ = bp(bus["vo"] * g), bp(m - bus["vo"] * g)
+print("speech-band margin per piece dB:", [round(20 * np.log10(lvl(A_[int(t * SR):int((t + q - p) * SR)]) / lvl(B_[int(t * SR):int((t + q - p) * SR)])), 1) for p, q, t in CUT])
