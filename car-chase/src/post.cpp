@@ -34,3 +34,6 @@ void postProcess(const Film& f, const Grade& g, int W, int H, std::vector<u8>& o
       float n = (r.f() + r.f() + r.f() - 1.5f); gr[X] = n; float gn = X ? (n * .72f + gr[X - 1] * .5f) : n; float ga = g.grain * (.55f + .9f * (1 - std::fabs(2 * l - .9f))) * .8f; q += vec3(gn * ga) + vec3((r.f() - .5f), (r.f() - .5f), (r.f() - .5f)) * (ga * .28f); q = q * g.fade;
       u8* o = &out[3 * (size_t(Y) * W + X)]; for (int k = 0; k < 3; k++) o[k] = u8(sat(q[k]) * 255.f + r.f()); } }, 4);
 }
+float meter(const Film& f, float key) { // centre weighted; the brightest sky is allowed to clip, shade is not allowed to drown
+  double a = 0, b = 0; std::vector<float> ls; ls.reserve(f.hdr.size()); for (int y = 0; y < f.h; y++) for (int x = 0; x < f.w; x++) { float l = std::max(1e-5f, lum(f.hdr[size_t(y) * f.w + x])); float u = (x + .5f) / f.w - .5f, v = (y + .5f) / f.h - .5f; float w = std::exp(-(u * u * 5 + v * v * 4)); if (f.depth[size_t(y) * f.w + x] > 9e4f) w *= .22f; a += w * std::log(l); b += w; ls.push_back(l); }
+  size_t k = ls.size() * 93 / 100; std::nth_element(ls.begin(), ls.begin() + k, ls.end()); float e = key / float(std::exp(a / b)); return std::min(e, 3.6f / std::max(ls[k], 1e-4f)); }
