@@ -32,7 +32,7 @@ void postProcess(const Film& f, const Grade& g, int W, int H, std::vector<u8>& o
       float l = lum(c); vec3 q = vec3(l) + (c - vec3(l)) * g.sat; vec3 sh = vec3(-.022f, .004f, .026f) * g.teal, hi = vec3(.030f, .008f, -.030f) * g.teal; float ws = sqr(1 - sat(l * 1.7f)), wh = smooth(.35f, .9f, l); q += sh * (ws * smooth(0, .12f, l)) + hi * wh;
       auto con = [&](float x) { float p = .40f; x = sat(x); return sat(x < p ? p * std::pow(x / p, g.contrast) : 1 - (1 - p) * std::pow((1 - x) / (1 - p), g.contrast)); }; q = {con(q.x), con(q.y), con(q.z)};
       float n = (r.f() + r.f() + r.f() - 1.5f); gr[X] = n; float gn = X ? (n * .72f + gr[X - 1] * .5f) : n; float ga = g.grain * (.55f + .9f * (1 - std::fabs(2 * l - .9f))) * .8f; q += vec3(gn * ga) + vec3((r.f() - .5f), (r.f() - .5f), (r.f() - .5f)) * (ga * .28f); q = q * g.fade;
-      u8* o = &out[3 * (size_t(Y) * W + X)]; for (int k = 0; k < 3; k++) o[k] = u8(sat(q[k]) * 255.f + r.f()); } }, 4);
+      u8* o = &out[3 * (size_t(Y) * W + X)]; for (int k = 0; k < 3; k++) o[k] = u8(std::min(255.f, sat(q[k]) * 255.f + r.f())); } }, 4);
 }
 float meter(const Film& f, float key) { // centre weighted; the brightest sky is allowed to clip, shade is not allowed to drown
   double a = 0, b = 0; std::vector<float> ls; ls.reserve(f.hdr.size()); for (int y = 0; y < f.h; y++) for (int x = 0; x < f.w; x++) { float l = std::max(1e-5f, lum(f.hdr[size_t(y) * f.w + x])); float u = (x + .5f) / f.w - .5f, v = (y + .5f) / f.h - .5f; float w = std::exp(-(u * u * 5 + v * v * 4)); if (f.depth[size_t(y) * f.w + x] > 9e4f) w *= .22f; a += w * std::log(l); b += w; ls.push_back(l); }

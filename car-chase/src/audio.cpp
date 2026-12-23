@@ -1,8 +1,11 @@
 // audio.cpp - reading and writing the notes taken while replaying the film.
-#include "audio.h"
+#include "sound.h"
 #include <cstdio>
 namespace { struct IO { FILE* f; bool w, ok = true; void raw(void* p, size_t n) { if (n) ok &= (w ? fwrite(p, 1, n, f) : fread(p, 1, n, f)) == n; } template <class T> void pod(T& x) { raw(&x, sizeof(T)); }
   template <class T> void vec(std::vector<T>& v) { uint32_t n = uint32_t(v.size()); pod(n); if (!ok || n > 100000000) { ok = false; return; } v.resize(n); raw(v.data(), n * sizeof(T)); } void str(std::string& s) { uint32_t n = uint32_t(s.size()); pod(n); if (!ok || n > 1000) { ok = false; return; } s.resize(n); raw(s.data(), n); } };
 void reel(IO& q, Reel& R) { q.pod(R.dur); uint32_t n = uint32_t(R.scenes.size()); q.pod(n); if (n > 10000) { q.ok = false; return; } R.scenes.resize(n); for (auto& s : R.scenes) { q.str(s.id); q.pod(s.set); q.pod(s.black); q.pod(s.t0); q.pod(s.dur); q.vec(s.rate); q.vec(s.up); q.vec(s.hits); uint32_t m = uint32_t(s.cars.size()); q.pod(m); if (!q.ok || m > 100) { q.ok = false; return; } s.cars.resize(m); for (auto& c : s.cars) { q.pod(c.kind); q.vec(c.p); for (auto* v : {&c.rpm, &c.thr, &c.brk, &c.slip, &c.v, &c.air, &c.dead, &c.back}) q.vec(*v); } } } }
 bool Reel::save(const std::string& f) const { FILE* h = fopen(f.c_str(), "wb"); if (!h) return false; IO q{h, true}; reel(q, const_cast<Reel&>(*this)); return fclose(h) == 0 && q.ok; }
 bool Reel::load(const std::string& f) { FILE* h = fopen(f.c_str(), "rb"); if (!h) return false; IO q{h, false}; reel(q, *this); fclose(h); return q.ok; }
+float loudness(const Stereo& s) { // ITU-R BS.1770 integrated loudness, gated
+  std::vector<double> e(s.size() / 4800 + 1, 0.); for (auto* v : {&s.L, &s.R}) { BQ a, b; a.set(1.53512485958697f, -2.69169618940638f, 1.19839281085285f, 1, -1.69065929318241f, .73248077421585f); b.set(1, -2, 1, 1, -1.99004745483398f, .99007225036621f); for (size_t i = 0; i < v->size(); i++) { float x = b(a((*v)[i])); e[i / 4800] += double(x) * x / 4800; } }
+  std::vector<double> m; for (size_t i = 0; i + 4 <= e.size(); i++) m.push_back((e[i] + e[i + 1] + e[i + 2] + e[i + 3]) / 4); auto gate = [&](double lo) { double q = 0; int n = 0; for (double x : m) if (x > lo) { q += x; n++; } return n ? q / n : 1e-12; }; double abs = std::pow(10, (-70 + .691) / 10), r = gate(abs) * .1; return float(-.691 + 10 * std::log10(gate(std::max(abs, r)))); } // BS.1770 gated
