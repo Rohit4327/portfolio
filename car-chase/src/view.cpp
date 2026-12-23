@@ -1,0 +1,15 @@
+// view.cpp - turntable contact sheet for judging a downloaded model under film lighting.
+#include "render.h"
+int main(int c, char** v) {
+  if (c < 4) { puts("view model.glb sky.hdr out.png [yawdeg] [list]"); return 1; }
+  Timer t; auto m = loadGLTF(v[1]); if (!m) return 1; printf("%s: %zu tris %zu prims %zu mats box %.2f %.2f %.2f  load %.1fs\n", v[1], m->tris(), m->prims.size(), m->mats.size(), m->box.size().x, m->box.size().y, m->box.size().z, t.s());
+  if (c > 5) { std::map<int, std::pair<size_t, aabb>> mm; for (auto& p : m->prims) { auto& q = mm[p.mat]; q.first += p.tris(); for (auto& a : p.P) q.second.add(a); } for (auto& [i, q] : mm) { auto& k = m->mats[i]; printf("  mat %2d %-34s tris %8zu base %.2f %.2f %.2f a%.2f met %.2f rgh %.2f coat %.1f em %.1f tx %d%d%d%d fl %x box %.2f %.2f %.2f .. %.2f %.2f %.2f\n", i, k.name.c_str(), q.first, k.base.x, k.base.y, k.base.z, k.opacity, k.metal, k.rough, k.coat, maxc(k.emis), k.tBase >= 0, k.tNorm >= 0, k.tMR >= 0, k.tEmis >= 0, k.flags, q.second.lo.x, q.second.lo.y, q.second.lo.z, q.second.hi.x, q.second.hi.y, q.second.hi.z); } }
+  vec3 s = m->box.size(); float k = 4.6f / std::max(s.x, s.z); if (atof(v[4 < c ? 4 : 0]) == 999) k = 1; m->transform(scale(vec3(k)) * translate({-m->box.mid().x, -m->box.lo.y, -m->box.mid().z})); m->commit(); s = m->box.size();
+  Model g; Material gm; gm.base = {.32f, .31f, .30f}; gm.rough = .7f; g.mat(gm); g.prim(0).quad({-60, 0, 60}, {60, 0, 60}, {60, 0, -60}, {-60, 0, -60}, {0, 0}, {1, 0}, {1, 1}, {0, 1}); g.commit();
+  Renderer R; if (!R.sky.load(v[2])) return 1; R.sky.orient(rad(-50), 1, 1, {1, 1, 1}, rad(28)); std::vector<Inst> st(2); st[0].m = &g; st[1].m = m.get(); R.setStatic(st); R.build();
+  int W = 800, H = 450; R.fs.w = W; R.fs.h = H; R.fs.spp = 16; R.fs.haze = 0; R.fs.camKeys = 1; std::vector<u8> sheet(size_t(W * 2) * H * 2 * 3); float az[4] = {40, 140, 215, 90}, el[4] = {12, 18, 10, 4}; float D = std::max(s.x, std::max(s.y * 1.6f, s.z)) * 1.75f; std::vector<std::array<CamKey, 1>> cams; CamKey ck[4];
+  for (int i = 0; i < 4; i++) { float a = rad(az[i]), e = rad(el[i]); vec3 d{std::cos(e) * std::sin(a), std::sin(e), std::cos(e) * std::cos(a)}; vec3 tg{0, s.y * .42f, 0}; CamKey q; q.p = tg + d * D; vec3 zc = norm(q.p - tg), xc = norm(cross({0, 1, 0}, zc)); mat34 mm{xc, cross(zc, xc), zc, {0, 0, 0}}; q.q = toQuat(mm); q.fov = 24; q.focus = D; ck[i] = q; cams.push_back({q}); }
+  t = Timer(); R.train(cams, 200000, 1); printf("train %.2fs\n", t.s()); float exq = .35f / std::max(1e-3f, lum(R.sky.avg)); printf("sky avg %.3f sunE %.2f %.2f %.2f\n", lum(R.sky.avg), R.sky.sunE.x, R.sky.sunE.y, R.sky.sunE.z);
+  for (int i = 0; i < 4; i++) { R.fs.cam[0] = ck[i]; R.fs.seed = i; Film f; R.render(f); R.denoise(f); if (!i) printf("trace %.2f denoise %.2f\n", R.tTrace, R.tDenoise); Grade gr; gr.exposure = exq; std::vector<u8> o; postProcess(f, gr, W, H, o); int ox = (i & 1) * W, oy = (i >> 1) * H; for (int y = 0; y < H; y++) memcpy(&sheet[3 * (size_t(oy + y) * W * 2 + ox)], &o[size_t(y) * W * 3], W * 3); }
+  writePNG(v[3], W * 2, H * 2, sheet.data()); return 0;
+}
