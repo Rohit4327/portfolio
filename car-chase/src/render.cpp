@@ -111,6 +111,7 @@ static void surface(const Ctx& c, const Hit& h, vec3 o, vec3 d, float time, floa
 }
 static inline float schlick(float f0, float c) { float x = 1 - sat(c), y = x * x; return f0 + (1 - f0) * y * y * x; }
 static inline vec3 schlick(vec3 f0, float c) { float x = 1 - sat(c), y = x * x * x * x * x; return f0 + (vec3(1, 1, 1) - f0) * y; }
+static inline vec3 schlickR(vec3 f0, float c, float rough) { float x = 1 - sat(c), y = x * x * x * x * x; return f0 + (vmax(vec3(1 - rough), f0) - f0) * y; } // rough ground must not turn into a mirror at grazing angles
 static inline float D_ggx(float nh, float a) { float a2 = a * a, d = nh * nh * (a2 - 1) + 1; return a2 / (PI * d * d + 1e-12f); }
 static inline float V_smith(float nv, float nl, float a) { float a2 = a * a; return .5f / (nl * std::sqrt(nv * nv * (1 - a2) + a2) + nv * std::sqrt(nl * nl * (1 - a2) + a2) + 1e-7f); }
 static vec3 sampleVNDF(vec3 V, float a, vec2 u) { vec3 v = norm(vec3(a * V.x, a * V.y, V.z)); float ph = TAU * u.x, z = (1 - u.y) * (1 + v.z) - v.z, s = std::sqrt(sat(1 - z * z)); vec3 h{s * std::cos(ph) + v.x, s * std::sin(ph) + v.y, z + v.z}; return norm(vec3(a * h.x, a * h.y, std::max(1e-6f, h.z))); }
@@ -119,7 +120,7 @@ static vec3 ggxReflect(vec3 N, vec3 V, float a, vec2 u, float& w) { vec3 t, b; b
 // Direct light response: diffuse + GGX + clear coat for a light direction L covering a small angle.
 static vec3 evalDirect(const Surf& s, vec3 V, vec3 L, float widen) {
   float nl = dot(s.N, L), ngl = dot(s.Ng, L); if (nl <= 0 || ngl <= 0) return {0, 0, 0}; float nv = std::max(1e-3f, dot(s.N, V)); vec3 H = norm(V + L); float nh = sat(dot(s.N, H)), vh = sat(dot(V, H));
-  vec3 f0 = mix(vec3(.04f), s.base, s.metal); float a = std::max(sqr(s.rough), widen); vec3 F = schlick(f0, vh); vec3 r = s.base * ((1 - s.metal) * INVPI) * (vec3(1, 1, 1) - F) + F * (D_ggx(nh, a) * V_smith(nv, nl, a));
+  vec3 f0 = mix(vec3(.04f), s.base, s.metal); float a = std::max(sqr(s.rough), widen); vec3 F = schlickR(f0, vh, s.rough); vec3 r = s.base * ((1 - s.metal) * INVPI) * (vec3(1, 1, 1) - F) + F * (D_ggx(nh, a) * V_smith(nv, nl, a));
   if (s.coat > 0) { float Fc = schlick(.04f, vh) * s.coat, ac = std::max(sqr(s.coatRough), widen); r = r * (1 - Fc) + vec3(Fc * D_ggx(nh, ac) * V_smith(nv, nl, ac)); }
   return r * nl;
 }
@@ -189,7 +190,7 @@ static void applyHaze(const Ctx& c, vec3 o, vec3 d, float t, float time, PState&
 static void applySmoke(const Ctx& c, vec3 o, vec3 d, float t, PState& p, Rng& r) {
   const Smoke& S = c.R.smoke; if (!S.on) return; aabb b = S.box(); float t0 = 0, t1 = t; for (int a = 0; a < 3; a++) { float inv = 1.f / (std::fabs(d[a]) < 1e-6f ? 1e-6f : d[a]), x = (b.lo[a] - o[a]) * inv, y = (b.hi[a] - o[a]) * inv; if (x > y) std::swap(x, y); t0 = std::max(t0, x); t1 = std::min(t1, y); } if (t0 >= t1) return;
   float step = std::max(S.vs * 1.1f, (t1 - t0) / 48); const Sky& k = c.R.sky; float cs = dot(d, k.sunDir), g1 = .55f, g2 = -.15f; auto hg = [&](float g) { return (1 - g * g) / (4 * PI * std::pow(1 + g * g - 2 * g * cs, 1.5f)); }; vec3 sun = k.sunE * (hg(g1) * .6f + hg(g2) * .4f) * 1.6f, amb = k.avg * k.gain * .85f; float T = 1; vec3 L{0, 0, 0}; float maxA = 0;
-  for (float x = t0 + step * r.f(); x < t1; x += step) { vec3 q = o + d * x; vec4 v = S.tri(q); float dn = v.x, ht = v.z, sT = v.y; if (dn <= 1e-3f && ht <= 1e-3f) continue; float a = 1 - std::exp(-dn * step), soot = sat(v.w / std::max(dn, 1e-3f)); vec3 al = mix(S.albedo, vec3(.045f, .040f, .036f), soot); vec3 li = al * (sun * sT + amb * (.40f + .60f * sT));
+  for (float x = t0 + step * r.f(); x < t1; x += step) { vec3 q = o + d * x; vec4 v = S.tri(q); float dn = v.x, ht = v.z, sT = v.y; if (dn <= 1e-3f && ht <= 1e-3f) continue; float a = 1 - std::exp(-dn * step), soot = sat(v.w / std::max(dn, 1e-3f)); vec3 al = mix(S.albedo, vec3(.045f, .040f, .036f), soot); float up = S.tri(q + vec3(0, .55f, 0)).x; vec3 li = al * (sun * sT + amb * ((.50f + .62f * std::exp(-up * .9f)) * (.80f + .20f * sT)));
     for (const Light& l : c.R.lights) { vec3 e = l.p - q; float r2 = dot(e, e); if (r2 < l.range * l.range) li += al * l.I * (lightAtten(l, norm(e)) * .08f / std::max(r2, .3f)); }
     if (ht > .02f && S.fireGain > 0) { float h = std::min(ht / std::max(dn, .4f), 1.6f); li += vec3(1.f, .34f * h, .07f * h * h) * (S.fireGain * h * h * (.35f + .65f * h)); a = std::max(a, 1 - std::exp(-ht * step * 1.2f)); }
     L += li * (T * a); T *= 1 - a; maxA = 1 - T; if (T < .01f) { T = 0; break; } }
@@ -209,7 +210,7 @@ static void shadePrimary(const Ctx& c, PState& p, vec3 o, vec3 d, bool hit, Hit 
     media(h.t); { vec3 o2 = o; applyHaze(c, o2, d, h.t, p.time, p, r, sq, id); }
     p.L += p.thr * s.emis; float nv = std::max(1e-3f, dot(s.N, V)); vec3 so = s.P + s.Ng * s.eps;
     if (s.flags & MF_WATER) { float F = schlick(.02f, nv); vec3 q = reflect(d, s.N); if (q.y < .02f) { q.y = .02f; q = norm(q); } if (!p.aov) { p.alb += aThr * (.3f + .6f * F); p.nrm += s.N; p.aov = true; p.depth = dist; } p.L += p.thr * s.base * (skyAmbient(R, {0, 1, 0}) * INVPI + k.sunE * (sat(k.sunDir.y) * .12f)) * (1 - F); vec3 H = norm(V + k.sunDir); sq.push_back({so, jitterSun(k, S.d2()), p.thr * k.sunE * std::min(80.f, D_ggx(sat(dot(s.N, H)), .012f) * .25f * F), p.time, id}); iq.push_back({so, q, p.thr * F, p.time, dist, id, true}); return; }
-    vec3 f0 = mix(vec3(.04f), s.base, s.metal); float Fc = s.coat > 0 ? schlick(.04f, nv) * s.coat : 0; vec3 F = schlick(f0, nv);
+    vec3 f0 = mix(vec3(.04f), s.base, s.metal); float Fc = s.coat > 0 ? schlick(.04f, nv) * s.coat : 0; vec3 F = schlickR(f0, nv, s.rough);
     if (!p.aov) { p.alb += aThr * mix(s.base, vec3(1, 1, 1), sat(Fc + (s.metal > .5f ? 0 : .3f * F.x * (1 - s.rough)))); p.nrm += s.N; p.aov = true; if (p.depth <= 0) p.depth = dist; }
     if (maxc(k.sunE) > 0 && dot(s.Ng, k.sunDir) > 0) { vec3 f = evalDirect(s, V, k.sunDir, k.sunRad * 1.6f); if (maxc(f) > 0) { f = vmin(f, vec3(40.f)); sq.push_back({so, jitterSun(k, S.d2()), p.thr * f * k.sunE * smokeSun(R, s.P), p.time, id}); } }
     if ((s.flags & (MF_CLOTH | MF_LEAF)) && dot(s.Ng, k.sunDir) < 0) sq.push_back({s.P - s.Ng * s.eps, jitterSun(k, S.d2()), p.thr * s.base * k.sunE * ((s.flags & MF_LEAF ? vec3(.40f, .50f, .15f) : vec3(.50f, .46f, .40f)) * (-INVPI * dot(s.Ng, k.sunDir))), p.time, id});

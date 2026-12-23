@@ -12,6 +12,8 @@ inline CarCfg hero(const Path* p, float s, Curve sp, Curve side = 0.f) { CarCfg 
 inline CarCfg foe(const char* m, const Path* p, float s, Curve sp, Curve side = 0.f) { CarCfg c; c.model = m; c.tint = BLACK; c.path = p; c.s0 = s; c.speed = sp; c.side = side; if (!strcmp(m, "bike")) { c.rider = true; c.tint = GRAPHITE; } return c; }
 inline CarCfg wreck(CarCfg c, float t, vec3 kick, vec3 twist, int after = 1, u32 lose = 0) { c.crash = t; c.kick = kick; c.twist = twist; c.wreck = after; c.lose = lose; return c; }
 inline CarCfg back(CarCfg c) { c.dir = -1; return c; }
+inline CarCfg loose(CarCfg c, float rough = .03f) { c.loose = true; c.rough = rough; return c; } // for stairs: leaves the ground at every edge
+inline CarCfg smoky(CarCfg c, float k) { c.smoke = k; return c; }
 inline CarCfg slide(CarCfg c, Curve slip, float gain = 1) { c.slip = slip; c.slipGain = gain; return c; }
 // ---- cameras
 struct CK { float t; vec3 p, a; float fov; };
@@ -22,6 +24,7 @@ inline float along(const Car& c, float w, float win) { float s = 0; for (int i =
 // rail: rides the street's own curve (lead metres ahead of the car, side metres left), so it never cuts a corner through a house
 inline Cam rail(int ci, Curve lead, Curve side, Curve up, Curve fov, float ahead = 0, float ty = .7f, float win = .35f) { return [=](Sim& S, float f, float w) { Car& c = *S.cars[ci]; const Path& q = *c.c.path; float d = c.c.dir, s = along(c, w, win); vec3 p = q.off(s + lead.at(f) * d, side.at(f) * d, up.at(f)), t = c.smoothPos(w, .12f) + (q.off(s + ahead * d, 0) - q.off(s, 0)) + vec3(0, ty, 0); return aim(p, t, fov.at(f)); }; }
 inline Cam mount(int ci, vec3 lp, vec3 lt, float fov, float stab = .55f, vec3 dp = {0, 0, 0}) { return [=](Sim& S, float f, float w) { Car& c = *S.cars[ci]; VehiclePose a = c.at(w); vec3 h = c.smoothDir(w, .3f); quat q0 = axisAngle({0, 1, 0}, std::atan2(h.x, h.z)), q = nlerp(a.q, q0, stab); vec3 b = c.smoothPos(w, .06f); return aim(b + rot(q, lp + dp * f), b + rot(q, lt), fov); }; }
+inline Cam glide(int ci, Curve lead, Curve x, Curve up, Curve fov, float ty = .7f, float win = .5f) { return [=](Sim& S, float f, float w) { vec3 c = S.cars[ci]->smoothPos(w, win); float z = c.z + lead.at(f); return aim({x.at(f), S.T.slope * z + up.at(f), z}, S.cars[ci]->smoothPos(w, .14f) + vec3(0, ty, 0), fov.at(f)); }; } // straight line down the stairs, blind to the treads
 inline Cam orbit(int ci, float R, float h, Curve deg, float fov, float ty = .6f, float win = .3f) { return [=](Sim& S, float f, float w) { vec3 c = S.cars[ci]->smoothPos(w, win); float a = rad(deg.at(f)); return aim(c + vec3(std::sin(a) * R, h, -std::cos(a) * R), c + vec3(0, ty, 0), fov); }; }
 inline CamKey aimUp(vec3 p, vec3 t, float fov, vec3 up) { vec3 z = norm(p - t), x = norm(cross(up, z)); CamKey q; q.p = p; q.q = toQuat({x, cross(z, x), z, {0, 0, 0}}); q.fov = fov; q.focus = len(p - t); return q; }
 inline Cam top(int ci, Curve h, float fov, float lead = 4, float tilt = .12f, Curve turn = 0.f) { return [=](Sim& S, float f, float w) { Car& c = *S.cars[ci]; vec3 d = c.smoothDir(w, 1.0f); d.y = 0; d = norm(d); float a = rad(turn.at(f)); vec3 u{d.x * std::cos(a) + d.z * std::sin(a), 0, d.z * std::cos(a) - d.x * std::sin(a)}; vec3 b = c.smoothPos(w, .5f) + d * lead; float H = h.at(f); return aimUp(b + vec3(0, H, 0) - d * (H * tilt), b, fov, u); }; }

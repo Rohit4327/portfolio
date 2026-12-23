@@ -8,7 +8,7 @@ struct Curve { std::vector<Key> k; Curve(float c = 0) : k{{0, c}} {} Curve(std::
 struct Jump { float t, vy, pitch = 0, roll = 0; };                                    // leaves the ground at t with vertical speed vy
 struct CarCfg {
   std::string model = "hero"; vec3 tint{.30f, .72f, .01f}; const Path* path = nullptr; float s0 = 0; Curve speed{20.f}, side{0.f}, slip{0.f}; float slipGain = 1.f, dir = 1; std::vector<Jump> jumps;
-  float crash = 1e9f; vec3 kick{0, 0, 0}, twist{0, 0, 0}; int wreck0 = -1, wreck = 1; u32 lose = 0; float smoke = 1, dust = 1, roll = 1; bool lights = true, rider = false; float y = 0; Curve lift{0.f}, burn{0.f}; float lightsAt = -1e9f; bool eject = true; // burn: extra rear wheel speed, m/s
+  float crash = 1e9f; vec3 kick{0, 0, 0}, twist{0, 0, 0}; int wreck0 = -1, wreck = 1; u32 lose = 0; float smoke = 1, dust = 1, roll = 1; bool lights = true, rider = false; float y = 0; Curve lift{0.f}, burn{0.f}; float lightsAt = -1e9f; bool eject = true, loose = false; float rough = 0; // burn: extra rear wheel speed, m/s; loose: flies off crests by itself; rough: metres of bump on slopes
 };
 struct Car {
   CarCfg c; Vehicle* v = nullptr; int body = -1; bool dyn = false; std::vector<VehiclePose> H; std::vector<float> V, S, slip, thr, brk, rpm, air; std::vector<vec3> P; float dt = 1 / 240.f, t0 = 0; mat34 rel; int lastEv = -1000;
@@ -17,8 +17,9 @@ struct Car {
 };
 struct Rec { const Model* m = nullptr; vec3 tint{1, 1, 1}; int id = -1; mat34 rest; std::vector<int> st; std::vector<mat34> h; bool fragile = false; float mass = 1, gone = 1e9f, from = -1e9f; int kind = 0; int lastEv = -1000; mat34 at(float t, float t0, float dt) const; };
 struct Puff { float t0; vec3 p, v; float r0, r1, tau, dens, life, heat = 0, soot = 0, rise = .5f, drag = 1.6f; u32 seed = 0; vec3 pos(float a) const; float rad(float a) const { return r0 + (r1 - r0) * (1 - std::exp(-a / tau)); } float d(float a) const; };
-struct Chip { float t0; vec3 p, v, axis; float w, size, life, e = .35f; int m = 0; vec3 tint{1, 1, 1}; float flutter = 0; mat34 at(float t) const; };
-struct Spark { float t0; vec3 p, v; float life, hot = 1; vec3 col{1.f, .55f, .18f}; vec3 at(float a) const; };
+struct Chip { float t0; vec3 p, v, axis; float w, size, life, e = .35f; int m = 0; vec3 tint{1, 1, 1}; float flutter = 0, g = 0, k = 0; // g, k: ground height at p and its slope along +Z
+  mat34 at(float t) const; };
+struct Spark { float t0; vec3 p, v; float life, hot = 1; vec3 col{1.f, .55f, .18f}; float g = 0, k = 0; vec3 at(float a) const; };
 struct Dab { float t, x, z, r, k; };
 enum { EV_THUD, EV_CRASH, EV_GLASS, EV_WOOD, EV_BOOM, EV_SCRAPE, EV_LAND, EV_SPLASH, EV_STONE, EV_WHOOSH };
 struct Event { float t; int type; vec3 p; float k; };
