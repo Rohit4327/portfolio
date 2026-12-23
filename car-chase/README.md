@@ -1,0 +1,77 @@
+# VELENO
+
+A five minute car chase film made entirely in C++. One acid green saloon, four pursuers, one Italian old town that has had a very bad morning.
+
+There is no game engine, no video editor and no generated footage. The program builds the town, simulates the cars and crashes, traces the light for all 7,200 frames, and synthesises the engines, impacts and score.
+
+## How it works
+
+| Part | Files | What it does |
+| --- | --- | --- |
+| Renderer | `render.*`, `texture.*`, `model.*` | Path tracer on Embree with sun, sky, lamps, fire light, glass, wet ground, haze, motion blur and depth of field, cleaned up by Open Image Denoise |
+| Lens and grade | `post.cpp`, `title.cpp` | Sharpening, bloom, flare, streaks, film curve, colour grade, grain, lettering, number plates |
+| Sets | `city.*` | Old town, market street, piazza, river quays, stairs, road tunnel and hill road, all placed by code |
+| Cars and people | `vehicle.*`, `phys.*`, `people.*` | Car preparation, Jolt Physics driving and collisions, pedestrians and the rider |
+| Shots | `shots.cpp`, `shots2.cpp`, `rigs.h`, `sim.*`, `film.*` | 108 shots: blocking, cameras, stunts, smoke, sparks, debris, explosions |
+| Sound | `sound.*`, `fx.cpp`, `score.cpp`, `audio.*`, `dsp.h` | Engines, tyres, impacts, glass, water, ambience and a full score, all synthesised and mixed from the camera's position |
+| Final edit | `cut.cpp` | Checks every frame, then joins picture and sound |
+
+Picture: 24 frames a second, 2.39:1, traced at 1280 x 536 with 5 samples a pixel, denoised, sharpened and enlarged to 1920 x 804. A frame takes about 4.5 seconds on a four core server processor without a graphics card, so the whole film takes about nine hours.
+
+## Build
+
+You need a C++20 compiler, Ninja, FFmpeg, [Embree 4](https://www.embree.org), [Open Image Denoise 2](https://www.openimagedenoise.org), oneTBB, libjpeg-turbo, the stb headers, [Jolt Physics](https://github.com/jrouwe/JoltPhysics), [cgltf](https://github.com/jkuhlmann/cgltf) and [ufbx](https://github.com/ufbx/ufbx).
+
+```bash
+export ENVDIR=/path/to/libraries   # include/ and lib/ with Embree, Open Image Denoise and oneTBB
+export OUT=/path/to/build          # where the programs go
+export CGLTF=/path/to/cgltf UFBX=/path/to/ufbx
+export JOLT=/path/to/JoltPhysics JOLTLIB=/path/to/libJolt.a
+sh src/build.sh
+```
+
+## Assets
+
+The film uses about 680 MB of freely licensed models, surfaces and skies. `assets.txt` lists every one:
+
+```bash
+aria2c -i assets.txt -d data -x 4
+```
+
+Add `BebasNeue-Regular.ttf` in `data/font`, install the Inter font, and clone [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) for the people. Then point the program at both:
+
+```bash
+export CHASE_DATA=$PWD/data ROCKETBOX=/path/to/Microsoft-Rocketbox
+```
+
+Authors and licences are in [CREDITS.md](CREDITS.md).
+
+## Make the film
+
+List the shots, or look at stills from a few of them:
+
+```bash
+$OUT/film list
+```
+
+```bash
+$OUT/film sheet stills.jpg -w 640 -n 3 a5 p4 t5
+```
+
+Render every frame. It skips finished frames, so you can stop and start it freely:
+
+```bash
+$OUT/film shoot frames -w 1280 -ow 1920 -spp 5 '*'
+```
+
+Make the sound:
+
+```bash
+$OUT/sound tracks tracks.bin && $OUT/sound mix tracks.bin mix.wav
+```
+
+Check the frames and assemble the film:
+
+```bash
+$OUT/cut check frames && $OUT/cut make frames mix.wav veleno.mp4
+```

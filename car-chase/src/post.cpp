@@ -10,7 +10,12 @@ static vec3 filmic(vec3 c) { // ACES fit (Narkowicz/Hill style) with a soft desa
 }
 static float enc(float c) { c = sat(c); return c <= .0031308f ? 12.92f * c : 1.055f * std::pow(c, 1 / 2.4f) - .055f; }
 void postProcess(const Film& f, const Grade& g, int W, int H, std::vector<u8>& out) {
-  int w = f.w, h = f.h; const Img& src = f.hdr; float ex = g.exposure;
+  int w = f.w, h = f.h; float ex = g.exposure; static thread_local Img crisp;
+  // Contrast adaptive sharpening of the denoised picture, on tone-compressed brightness, before the upscale and the grain.
+  static const float SH = getenv("SHARP") ? float(atof(getenv("SHARP"))) : .9f; const bool on = w >= 900 && SH > 0; if (on) { std::vector<float> t(f.hdr.size()); parfor(h, [&](int y) { for (int x = 0; x < w; x++) { float l = std::max(0.f, lum(f.hdr[size_t(y) * w + x])) * ex; t[size_t(y) * w + x] = std::sqrt(l / (1 + l)); } }, 8); crisp.resize(f.hdr.size()); vec3* cr = crisp.data();
+    parfor(h, [&](int y) { int y0 = std::max(0, y - 1), y1 = std::min(h - 1, y + 1); for (int x = 0; x < w; x++) { int x0 = std::max(0, x - 1), x1 = std::min(w - 1, x + 1); auto T = [&](int i, int j) { return t[size_t(j) * w + i]; }; float c = T(x, y), n = T(x, y0), s = T(x, y1), e = T(x1, y), o = T(x0, y), d = (T(x0, y0) + T(x1, y0) + T(x0, y1) + T(x1, y1)) * .25f; float mn = std::min({c, n, s, e, o}), mx = std::max({c, n, s, e, o}); float amp = std::sqrt(sat(std::min(mn, 1 - mx) / std::max(mx, 1e-4f))); float b = (n + s + e + o) * .25f * .7f + d * .3f; float q = clampf(c + (c - b) * amp * SH * 1.4f, mn - (mx - mn) * .15f, mx + (mx - mn) * .15f); q = clampf(q, 0.f, .9995f);
+        float a2 = q * q, l2 = a2 / (1 - a2), l1 = c * c / std::max(1e-5f, 1 - c * c); cr[size_t(y) * w + x] = f.hdr[size_t(y) * w + x] * (l1 > 1e-5f ? clampf(l2 / l1, .4f, 2.5f) : 1.f); } }, 8); }
+  const Img& src = on ? crisp : f.hdr;
   // Bright pass and mip-chain bloom.
   Img bp(src.size()); parfor(h, [&](int y) { for (int x = 0; x < w; x++) { vec3 c = src[size_t(y) * w + x] * ex; float m = maxc(c); c = vmin(c, vec3(60.f)); bp[size_t(y) * w + x] = c * (.15f + .85f * smooth(.8f, 2.6f, m)); } }, 8);
   std::vector<Img> lv; std::vector<std::pair<int, int>> sz; { Img cur = std::move(bp); int cw = w, ch = h; for (int i = 0; i < 6; i++) { int nw, nh; cur = down(cur, cw, ch, nw, nh); cw = nw; ch = nh; lv.push_back(cur); sz.push_back({cw, ch}); } }

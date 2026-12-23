@@ -1,0 +1,492 @@
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_diff_2k.jpg
+  out=tex/painted_plaster_wall/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_nor_gl_2k.jpg
+  out=tex/painted_plaster_wall/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_arm_2k.jpg
+  out=tex/painted_plaster_wall/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plastered_wall/plastered_wall_diff_2k.jpg
+  out=tex/plastered_wall/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plastered_wall/plastered_wall_nor_gl_2k.jpg
+  out=tex/plastered_wall/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/plastered_wall/plastered_wall_arm_2k.jpg
+  out=tex/plastered_wall/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_diff_2k.jpg
+  out=tex/grey_plaster_02/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_nor_gl_2k.jpg
+  out=tex/grey_plaster_02/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_arm_2k.jpg
+  out=tex/grey_plaster_02/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_plaster_weathered/red_plaster_weathered_diff_2k.jpg
+  out=tex/red_plaster_weathered/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_plaster_weathered/red_plaster_weathered_nor_gl_2k.jpg
+  out=tex/red_plaster_weathered/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_plaster_weathered/red_plaster_weathered_arm_2k.jpg
+  out=tex/red_plaster_weathered/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_plaster_broken/rough_plaster_broken_diff_2k.jpg
+  out=tex/rough_plaster_broken/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_plaster_broken/rough_plaster_broken_nor_gl_2k.jpg
+  out=tex/rough_plaster_broken/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_plaster_broken/rough_plaster_broken_arm_2k.jpg
+  out=tex/rough_plaster_broken/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damaged_plaster/damaged_plaster_diff_2k.jpg
+  out=tex/damaged_plaster/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damaged_plaster/damaged_plaster_nor_gl_2k.jpg
+  out=tex/damaged_plaster/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/damaged_plaster/damaged_plaster_arm_2k.jpg
+  out=tex/damaged_plaster/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/pavement_01/pavement_01_diff_2k.jpg
+  out=tex/pavement_01/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/pavement_01/pavement_01_nor_gl_2k.jpg
+  out=tex/pavement_01/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/pavement_01/pavement_01_arm_2k.jpg
+  out=tex/pavement_01/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/patterned_cobblestone/patterned_cobblestone_diff_2k.jpg
+  out=tex/patterned_cobblestone/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/patterned_cobblestone/patterned_cobblestone_nor_gl_2k.jpg
+  out=tex/patterned_cobblestone/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/patterned_cobblestone/patterned_cobblestone_arm_2k.jpg
+  out=tex/patterned_cobblestone/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_blocks_05/medieval_blocks_05_diff_2k.jpg
+  out=tex/medieval_blocks_05/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_blocks_05/medieval_blocks_05_nor_gl_2k.jpg
+  out=tex/medieval_blocks_05/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/medieval_blocks_05/medieval_blocks_05_arm_2k.jpg
+  out=tex/medieval_blocks_05/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_diff_2k.jpg
+  out=tex/rustic_stone_wall/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_nor_gl_2k.jpg
+  out=tex/rustic_stone_wall/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_arm_2k.jpg
+  out=tex/rustic_stone_wall/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/seaworn_sandstone_brick/seaworn_sandstone_brick_diff_2k.jpg
+  out=tex/seaworn_sandstone_brick/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/seaworn_sandstone_brick/seaworn_sandstone_brick_nor_gl_2k.jpg
+  out=tex/seaworn_sandstone_brick/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/seaworn_sandstone_brick/seaworn_sandstone_brick_arm_2k.jpg
+  out=tex/seaworn_sandstone_brick/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_diff_2k.jpg
+  out=tex/marble_01/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_nor_gl_2k.jpg
+  out=tex/marble_01/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_arm_2k.jpg
+  out=tex/marble_01/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_005/brick_wall_005_diff_2k.jpg
+  out=tex/brick_wall_005/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_005/brick_wall_005_nor_gl_2k.jpg
+  out=tex/brick_wall_005/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_wall_005/brick_wall_005_arm_2k.jpg
+  out=tex/brick_wall_005/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_planks_dirt/wood_planks_dirt_diff_2k.jpg
+  out=tex/wood_planks_dirt/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_planks_dirt/wood_planks_dirt_nor_gl_2k.jpg
+  out=tex/wood_planks_dirt/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_planks_dirt/wood_planks_dirt_arm_2k.jpg
+  out=tex/wood_planks_dirt/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_shutter/wood_shutter_diff_2k.jpg
+  out=tex/wood_shutter/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_shutter/wood_shutter_nor_gl_2k.jpg
+  out=tex/wood_shutter/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_shutter/wood_shutter_arm_2k.jpg
+  out=tex/wood_shutter/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_diff_2k.jpg
+  out=tex/green_metal_rust/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg
+  out=tex/green_metal_rust/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg
+  out=tex/green_metal_rust/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg
+  out=tex/asphalt_02/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg
+  out=tex/asphalt_02/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_arm_2k.jpg
+  out=tex/asphalt_02/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_diff_2k.jpg
+  out=tex/concrete_wall_008/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_nor_gl_2k.jpg
+  out=tex/concrete_wall_008/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_arm_2k.jpg
+  out=tex/concrete_wall_008/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_diff_2k.jpg
+  out=tex/concrete_wall_007/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_nor_gl_2k.jpg
+  out=tex/concrete_wall_007/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_007/concrete_wall_007_arm_2k.jpg
+  out=tex/concrete_wall_007/arm.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_crate_01/wooden_crate_01_1k.gltf
+  out=ph/wooden_crate_01/wooden_crate_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_diff_1k.jpg
+  out=ph/wooden_crate_01/textures/wooden_crate_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_nor_gl_1k.jpg
+  out=ph/wooden_crate_01/textures/wooden_crate_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_crate_01/wooden_crate_01.bin
+  out=ph/wooden_crate_01/wooden_crate_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_01/wooden_crate_01_arm_1k.jpg
+  out=ph/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_crate_02/wooden_crate_02_1k.gltf
+  out=ph/wooden_crate_02/wooden_crate_02.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_02/wooden_crate_02_diff_1k.jpg
+  out=ph/wooden_crate_02/textures/wooden_crate_02_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_02/wooden_crate_02_arm_1k.jpg
+  out=ph/wooden_crate_02/textures/wooden_crate_02_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_crate_02/wooden_crate_02.bin
+  out=ph/wooden_crate_02/wooden_crate_02.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_crate_02/wooden_crate_02_nor_gl_1k.jpg
+  out=ph/wooden_crate_02/textures/wooden_crate_02_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wine_barrel_01/wine_barrel_01_1k.gltf
+  out=ph/wine_barrel_01/wine_barrel_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wine_barrel_01/wine_barrel_01.bin
+  out=ph/wine_barrel_01/wine_barrel_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_barrel_01/wine_barrel_01_diff_1k.jpg
+  out=ph/wine_barrel_01/textures/wine_barrel_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_barrel_01/wine_barrel_01_arm_1k.jpg
+  out=ph/wine_barrel_01/textures/wine_barrel_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wine_barrel_01/wine_barrel_01_nor_gl_1k.jpg
+  out=ph/wine_barrel_01/textures/wine_barrel_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/painted_wooden_chair_01/painted_wooden_chair_01_1k.gltf
+  out=ph/painted_wooden_chair_01/painted_wooden_chair_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_chair_01/painted_wooden_chair_01_diff_1k.jpg
+  out=ph/painted_wooden_chair_01/textures/painted_wooden_chair_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_chair_01/painted_wooden_chair_01_nor_gl_1k.jpg
+  out=ph/painted_wooden_chair_01/textures/painted_wooden_chair_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/painted_wooden_chair_01/painted_wooden_chair_01.bin
+  out=ph/painted_wooden_chair_01/painted_wooden_chair_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_chair_01/painted_wooden_chair_01_arm_1k.jpg
+  out=ph/painted_wooden_chair_01/textures/painted_wooden_chair_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/painted_wooden_chair_02/painted_wooden_chair_02_1k.gltf
+  out=ph/painted_wooden_chair_02/painted_wooden_chair_02.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_chair_02/painted_wooden_chair_02_nor_gl_1k.jpg
+  out=ph/painted_wooden_chair_02/textures/painted_wooden_chair_02_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_chair_02/painted_wooden_chair_02_diff_1k.jpg
+  out=ph/painted_wooden_chair_02/textures/painted_wooden_chair_02_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/painted_wooden_chair_02/painted_wooden_chair_02_arm_1k.jpg
+  out=ph/painted_wooden_chair_02/textures/painted_wooden_chair_02_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/painted_wooden_chair_02/painted_wooden_chair_02.bin
+  out=ph/painted_wooden_chair_02/painted_wooden_chair_02.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/planter_box_01/planter_box_01_1k.gltf
+  out=ph/planter_box_01/planter_box_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_01/planter_box_01_nor_gl_1k.jpg
+  out=ph/planter_box_01/textures/planter_box_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_01/planter_box_01_arm_1k.jpg
+  out=ph/planter_box_01/textures/planter_box_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/planter_box_01/planter_box_01.bin
+  out=ph/planter_box_01/planter_box_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_01/planter_box_01_diff_1k.jpg
+  out=ph/planter_box_01/textures/planter_box_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/planter_box_02/planter_box_02_1k.gltf
+  out=ph/planter_box_02/planter_box_02.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_02/planter_box_02_diff_1k.jpg
+  out=ph/planter_box_02/textures/planter_box_02_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_02/planter_box_02_nor_gl_1k.jpg
+  out=ph/planter_box_02/textures/planter_box_02_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/planter_box_02/planter_box_02_arm_1k.jpg
+  out=ph/planter_box_02/textures/planter_box_02_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/planter_box_02/planter_box_02.bin
+  out=ph/planter_box_02/planter_box_02.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_01/potted_plant_01_1k.gltf
+  out=ph/potted_plant_01/potted_plant_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_rough_1k.jpg
+  out=ph/potted_plant_01/textures/potted_plant_01_pot_rough_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_nor_gl_1k.jpg
+  out=ph/potted_plant_01/textures/potted_plant_01_leaves_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_diff_1k.jpg
+  out=ph/potted_plant_01/textures/potted_plant_01_pot_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_01/potted_plant_01.bin
+  out=ph/potted_plant_01/potted_plant_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_rough_1k.jpg
+  out=ph/potted_plant_01/textures/potted_plant_01_leaves_rough_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_pot_nor_gl_1k.jpg
+  out=ph/potted_plant_01/textures/potted_plant_01_pot_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_01/potted_plant_01_leaves_diff_1k.jpg
+  out=ph/potted_plant_01/textures/potted_plant_01_leaves_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_02/potted_plant_02_1k.gltf
+  out=ph/potted_plant_02/potted_plant_02.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_diff_1k.jpg
+  out=ph/potted_plant_02/textures/potted_plant_02_leaves_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_02/potted_plant_02.bin
+  out=ph/potted_plant_02/potted_plant_02.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_rough_1k.jpg
+  out=ph/potted_plant_02/textures/potted_plant_02_pot_rough_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_rough_1k.jpg
+  out=ph/potted_plant_02/textures/potted_plant_02_leaves_rough_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_diff_1k.jpg
+  out=ph/potted_plant_02/textures/potted_plant_02_pot_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_nor_gl_1k.jpg
+  out=ph/potted_plant_02/textures/potted_plant_02_leaves_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_nor_gl_1k.jpg
+  out=ph/potted_plant_02/textures/potted_plant_02_pot_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_04/potted_plant_04_1k.gltf
+  out=ph/potted_plant_04/potted_plant_04.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_04/potted_plant_04.bin
+  out=ph/potted_plant_04/potted_plant_04.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_nor_gl_1k.jpg
+  out=ph/potted_plant_04/textures/potted_plant_04_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_arm_1k.jpg
+  out=ph/potted_plant_04/textures/potted_plant_04_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_04/potted_plant_04_diff_1k.jpg
+  out=ph/potted_plant_04/textures/potted_plant_04_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/cardboard_box_01/cardboard_box_01_1k.gltf
+  out=ph/cardboard_box_01/cardboard_box_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cardboard_box_01/cardboard_box_01_arm_1k.jpg
+  out=ph/cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/cardboard_box_01/cardboard_box_01.bin
+  out=ph/cardboard_box_01/cardboard_box_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cardboard_box_01/cardboard_box_01_diff_1k.jpg
+  out=ph/cardboard_box_01/textures/cardboard_box_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cardboard_box_01/cardboard_box_01_nor_gl_1k.jpg
+  out=ph/cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/concrete_road_barrier/concrete_road_barrier_1k.gltf
+  out=ph/concrete_road_barrier/concrete_road_barrier.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier/concrete_road_barrier_nor_gl_1k.jpg
+  out=ph/concrete_road_barrier/textures/concrete_road_barrier_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier/concrete_road_barrier_arm_1k.jpg
+  out=ph/concrete_road_barrier/textures/concrete_road_barrier_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier/concrete_road_barrier_diff_1k.jpg
+  out=ph/concrete_road_barrier/textures/concrete_road_barrier_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/concrete_road_barrier/concrete_road_barrier.bin
+  out=ph/concrete_road_barrier/concrete_road_barrier.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_trash_can/metal_trash_can_1k.gltf
+  out=ph/metal_trash_can/metal_trash_can.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_diff_1k.jpg
+  out=ph/metal_trash_can/textures/metal_trash_can_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_diff_1k.jpg
+  out=ph/metal_trash_can/textures/metal_trash_can_rust_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_arm_1k.jpg
+  out=ph/metal_trash_can/textures/metal_trash_can_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_nor_gl_1k.jpg
+  out=ph/metal_trash_can/textures/metal_trash_can_rust_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_nor_gl_1k.jpg
+  out=ph/metal_trash_can/textures/metal_trash_can_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_trash_can/metal_trash_can.bin
+  out=ph/metal_trash_can/metal_trash_can.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_trash_can/metal_trash_can_rust_arm_1k.jpg
+  out=ph/metal_trash_can/textures/metal_trash_can_rust_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/trashbag/trashbag_1k.gltf
+  out=ph/trashbag/trashbag.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trashbag/trashbag_nor_gl_1k.jpg
+  out=ph/trashbag/textures/trashbag_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trashbag/trashbag_diff_1k.jpg
+  out=ph/trashbag/textures/trashbag_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/trashbag/trashbag_arm_1k.jpg
+  out=ph/trashbag/textures/trashbag_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/trashbag/trashbag.bin
+  out=ph/trashbag/trashbag.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wicker_basket_01/wicker_basket_01_1k.gltf
+  out=ph/wicker_basket_01/wicker_basket_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_arm_1k.jpg
+  out=ph/wicker_basket_01/textures/wicker_basket_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_nor_gl_1k.jpg
+  out=ph/wicker_basket_01/textures/wicker_basket_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wicker_basket_01/wicker_basket_01_diff_1k.jpg
+  out=ph/wicker_basket_01/textures/wicker_basket_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wicker_basket_01/wicker_basket_01.bin
+  out=ph/wicker_basket_01/wicker_basket_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/propane_tank/propane_tank_1k.gltf
+  out=ph/propane_tank/propane_tank.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_tank/propane_tank_nor_gl_1k.jpg
+  out=ph/propane_tank/textures/propane_tank_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_tank/propane_tank_diff_1k.jpg
+  out=ph/propane_tank/textures/propane_tank_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_tank/propane_tank_arm_1k.jpg
+  out=ph/propane_tank/textures/propane_tank_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/propane_tank/propane_tank.bin
+  out=ph/propane_tank/propane_tank.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_01/island_tree_01_1k.gltf
+  out=ph/island_tree_01/island_tree_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_nor_gl_1k.jpg
+  out=ph/island_tree_01/textures/island_tree_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_diff_1k.jpg
+  out=ph/island_tree_01/textures/island_tree_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_arm_1k.jpg
+  out=ph/island_tree_01/textures/island_tree_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_nor_gl_1k.jpg
+  out=ph/island_tree_01/textures/island_tree_01_leaves_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_diff_1k.jpg
+  out=ph/island_tree_01/textures/island_tree_01_leaves_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_arm_1k.jpg
+  out=ph/island_tree_01/textures/island_tree_01_leaves_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_nor_gl_1k.jpg
+  out=ph/island_tree_01/textures/island_tree_01_branches_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_diff_1k.jpg
+  out=ph/island_tree_01/textures/island_tree_01_branches_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_arm_1k.jpg
+  out=ph/island_tree_01/textures/island_tree_01_branches_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/island_tree_01/island_tree_01.bin
+  out=ph/island_tree_01/island_tree_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_02/island_tree_02_1k.gltf
+  out=ph/island_tree_02/island_tree_02.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_nor_gl_1k.jpg
+  out=ph/island_tree_02/textures/island_tree_02_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_diff_1k.jpg
+  out=ph/island_tree_02/textures/island_tree_02_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_arm_1k.jpg
+  out=ph/island_tree_02/textures/island_tree_02_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_nor_gl_1k.jpg
+  out=ph/island_tree_02/textures/island_tree_02_leaves_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_diff_1k.jpg
+  out=ph/island_tree_02/textures/island_tree_02_leaves_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_arm_1k.jpg
+  out=ph/island_tree_02/textures/island_tree_02_leaves_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_nor_gl_1k.jpg
+  out=ph/island_tree_02/textures/island_tree_02_branches_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_diff_1k.jpg
+  out=ph/island_tree_02/textures/island_tree_02_branches_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_arm_1k.jpg
+  out=ph/island_tree_02/textures/island_tree_02_branches_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/island_tree_02/island_tree_02.bin
+  out=ph/island_tree_02/island_tree_02.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_crate_01/plastic_crate_01_1k.gltf
+  out=ph/plastic_crate_01/plastic_crate_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_01/plastic_crate_01_nor_gl_1k.jpg
+  out=ph/plastic_crate_01/textures/plastic_crate_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_01/plastic_crate_01_diff_1k.jpg
+  out=ph/plastic_crate_01/textures/plastic_crate_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_01/plastic_crate_01_arm_1k.jpg
+  out=ph/plastic_crate_01/textures/plastic_crate_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plastic_crate_01/plastic_crate_01.bin
+  out=ph/plastic_crate_01/plastic_crate_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_crate_02/plastic_crate_02_1k.gltf
+  out=ph/plastic_crate_02/plastic_crate_02.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_02/plastic_crate_02_nor_gl_1k.jpg
+  out=ph/plastic_crate_02/textures/plastic_crate_02_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_02/plastic_crate_02_diff_1k.jpg
+  out=ph/plastic_crate_02/textures/plastic_crate_02_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_02/plastic_crate_02_arm_1k.jpg
+  out=ph/plastic_crate_02/textures/plastic_crate_02_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plastic_crate_02/plastic_crate_02.bin
+  out=ph/plastic_crate_02/plastic_crate_02.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ceramic_vase_01/ceramic_vase_01_1k.gltf
+  out=ph/ceramic_vase_01/ceramic_vase_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_vase_01/ceramic_vase_01_nor_gl_1k.jpg
+  out=ph/ceramic_vase_01/textures/ceramic_vase_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_vase_01/ceramic_vase_01_diff_1k.jpg
+  out=ph/ceramic_vase_01/textures/ceramic_vase_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_vase_01/ceramic_vase_01_arm_1k.jpg
+  out=ph/ceramic_vase_01/textures/ceramic_vase_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/ceramic_vase_01/ceramic_vase_01.bin
+  out=ph/ceramic_vase_01/ceramic_vase_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_apple_01/food_apple_01_1k.gltf
+  out=ph/food_apple_01/food_apple_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_diff_1k.jpg
+  out=ph/food_apple_01/textures/food_apple_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_apple_01/food_apple_01.bin
+  out=ph/food_apple_01/food_apple_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_nor_gl_1k.jpg
+  out=ph/food_apple_01/textures/food_apple_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_apple_01/food_apple_01_rough_1k.jpg
+  out=ph/food_apple_01/textures/food_apple_01_rough_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_lime_01/food_lime_01_1k.gltf
+  out=ph/food_lime_01/food_lime_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lime_01/food_lime_01_rough_1k.jpg
+  out=ph/food_lime_01/textures/food_lime_01_rough_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lime_01/food_lime_01_nor_gl_1k.jpg
+  out=ph/food_lime_01/textures/food_lime_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_lime_01/food_lime_01.bin
+  out=ph/food_lime_01/food_lime_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lime_01/food_lime_01_diff_1k.jpg
+  out=ph/food_lime_01/textures/food_lime_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/yellow_onion/yellow_onion_1k.gltf
+  out=ph/yellow_onion/yellow_onion.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/yellow_onion/yellow_onion_nor_gl_1k.jpg
+  out=ph/yellow_onion/textures/yellow_onion_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/yellow_onion/yellow_onion_diff_1k.jpg
+  out=ph/yellow_onion/textures/yellow_onion_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/yellow_onion/yellow_onion_arm_1k.jpg
+  out=ph/yellow_onion/textures/yellow_onion_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/yellow_onion/yellow_onion.bin
+  out=ph/yellow_onion/yellow_onion.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_01/Barrel_01_1k.gltf
+  out=ph/Barrel_01/Barrel_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_01/Barrel_01.bin
+  out=ph/Barrel_01/Barrel_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_diff_1k.jpg
+  out=ph/Barrel_01/textures/Barrel_01_explosive_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_nor_gl_1k.jpg
+  out=ph/Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_arm_1k.jpg
+  out=ph/Barrel_01/textures/Barrel_01_explosive_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_02/Barrel_02_1k.gltf
+  out=ph/Barrel_02/Barrel_02.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_arm_1k.jpg
+  out=ph/Barrel_02/textures/Barrel_02_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_02/Barrel_02.bin
+  out=ph/Barrel_02/Barrel_02.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_diff_1k.jpg
+  out=ph/Barrel_02/textures/Barrel_02_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_nor_gl_1k.jpg
+  out=ph/Barrel_02/textures/Barrel_02_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/round_wooden_table_01/round_wooden_table_01_1k.gltf
+  out=ph/round_wooden_table_01/round_wooden_table_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_wooden_table_01/round_wooden_table_01_nor_gl_1k.jpg
+  out=ph/round_wooden_table_01/textures/round_wooden_table_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_wooden_table_01/round_wooden_table_01_arm_1k.jpg
+  out=ph/round_wooden_table_01/textures/round_wooden_table_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_wooden_table_01/round_wooden_table_01_diff_1k.jpg
+  out=ph/round_wooden_table_01/textures/round_wooden_table_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/round_wooden_table_01/round_wooden_table_01.bin
+  out=ph/round_wooden_table_01/round_wooden_table_01.bin
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-124/9462b07c10244fd4a28d86846dc9e3a9.glb
+  out=glb/sedan.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-122/981462d1149b48628fc3d8d993a3f959.glb
+  out=glb/m3.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-000/f8024595e11c48119877c9c7cc554abc.glb
+  out=glb/suv_track.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-080/e0bb09118ab84fe0a0530bd0df2fd74a.glb
+  out=glb/suv_evoque.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-057/4606659ff31142e3b8080f995514452f.glb
+  out=glb/fiat500.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-084/0d1548037b7641f2b8fb32da8556018e.glb
+  out=glb/fiat500f.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-090/48db6facb4b64e99b60f36b8c01185e1.glb
+  out=glb/punto.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-069/bf3699774a564ecb9671146281859b41.glb
+  out=glb/vespa_red.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-079/eada9dfb586b4f638282935c0eacc963.glb
+  out=glb/vespa_yel.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-087/dddd830af69a486fbf5e79c8e6515b4f.glb
+  out=glb/caferacer.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-046/430b9e5354484860b8b41505e9b63298.glb
+  out=glb/fountain3.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-071/ad3fe0536f4f40c5a2de5b5649b2e639.glb
+  out=glb/equestrian.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-122/cf9d11b27bf7478a857a6abcbbb00cd3.glb
+  out=glb/fruit.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-083/d3959e2a0b6448c6b339cc0545af3d9b.glb
+  out=glb/marketstock.glb
+https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-032/249d8cb553a8469e9d645713f8e96ed1.glb
+  out=glb/cypress.glb
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tea_set_01/tea_set_01_1k.gltf
+  out=ph/tea_set_01/tea_set_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tea_set_01/tea_set_01.bin
+  out=ph/tea_set_01/tea_set_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_nor_gl_1k.jpg
+  out=ph/tea_set_01/textures/tea_set_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_diff_1k.jpg
+  out=ph/tea_set_01/textures/tea_set_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_arm_1k.jpg
+  out=ph/tea_set_01/textures/tea_set_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_medium_01/grass_medium_01_1k.gltf
+  out=ph/grass_medium_01/grass_medium_01.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_nor_gl_1k.jpg
+  out=ph/grass_medium_01/textures/grass_medium_01_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_diff_1k.jpg
+  out=ph/grass_medium_01/textures/grass_medium_01_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_arm_1k.jpg
+  out=ph/grass_medium_01/textures/grass_medium_01_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/grass_medium_01/grass_medium_01.bin
+  out=ph/grass_medium_01/grass_medium_01.bin
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_medium_02/grass_medium_02_1k.gltf
+  out=ph/grass_medium_02/grass_medium_02.gltf
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_nor_gl_1k.jpg
+  out=ph/grass_medium_02/textures/grass_medium_02_nor_gl_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_diff_1k.jpg
+  out=ph/grass_medium_02/textures/grass_medium_02_diff_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_arm_1k.jpg
+  out=ph/grass_medium_02/textures/grass_medium_02_arm_1k.jpg
+https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/grass_medium_02/grass_medium_02.bin
+  out=ph/grass_medium_02/grass_medium_02.bin
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_road/gravel_road_diff_2k.jpg
+  out=tex/gravel_road/diff.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_road/gravel_road_nor_gl_2k.jpg
+  out=tex/gravel_road/nor.jpg
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_road/gravel_road_arm_2k.jpg
+  out=tex/gravel_road/arm.jpg
