@@ -7,18 +7,16 @@
 #include <unistd.h>
 #include <xmmintrin.h>
 
-Town& theSet(int k) { static std::unique_ptr<Town> T[4]; if (!T[k]) T[k] = k == 0 ? buildTown() : k == 1 ? buildTunnel() : k == 2 ? buildHills() : buildSteps(); return *T[k]; }
-CamKey aim(vec3 p, vec3 t, float fov, float roll) { vec3 z = norm(p - t), up = std::fabs(z.y) > .985f ? vec3(0, 0, -1) : vec3(0, 1, 0), x = norm(cross(up, z)); CamKey q; q.p = p; q.q = toQuat({x, cross(z, x), z, {0, 0, 0}}) * axisAngle({0, 0, 1}, roll); q.fov = fov; q.focus = len(p - t); return q; }
 
 struct Proj { CamKey c; float th, as; int W, H; Proj(const CamKey& k, int w, int h) : c(k), th(std::tan(rad(k.fov) * .5f)), as(float(w) / h), W(w), H(h) {}
   bool operator()(vec3 p, float& x, float& y, float& z) const { vec3 d = rot(conj(c.q), p - c.p); z = -d.z; if (z < .08f) return false; x = (d.x / (z * th * as) * .5f + .5f) * W; y = (.5f - d.y / (z * th) * .5f) * H; return true; }
   float px(float size, float z) const { return size / (2 * z * th) * H; } };
 
 struct Take {
-  const Shot& s; std::unique_ptr<Sim> S; std::vector<float> clock; Renderer& R; std::vector<std::pair<float, float>> expo; std::vector<Dab> dabs; size_t dabN = 0; float dabT = -1e9f; std::vector<std::unique_ptr<Model>> keep; std::vector<Inst> fixed; float sunVis = 0;
-  Take(const Shot& shot, Renderer& r) : s(shot), R(r) {
-    clock = {0}; for (int i = 0; i < int(s.dur * 480) + 480; i++) clock.push_back(clock.back() + s.rate.at((i + .5f) / 480) / 480); if (s.black) return; Town& T = theSet(s.set); float end = world(s.dur + .05f) + .1f; S = std::make_unique<Sim>(T, -s.pre, end, s.props); s.build(*S); S->run(); R.groundY = 0; }
-  float world(float f) const { if (f <= 0) return f * s.rate.at(0); float x = f * 480; int i = std::min(int(x), int(clock.size()) - 2); return mix(clock[i], clock[i + 1], x - i); }
+  const Shot& s; std::unique_ptr<Sim> S; Clock clock; Renderer& R; std::vector<std::pair<float, float>> expo; std::vector<Dab> dabs; size_t dabN = 0; float dabT = -1e9f; std::vector<std::unique_ptr<Model>> keep; std::vector<Inst> fixed; float sunVis = 0;
+  Take(const Shot& shot, Renderer& r) : s(shot), clock(shot), R(r) {
+    if (s.black) return; Town& T = theSet(s.set); float end = world(s.dur + .05f) + .1f; S = std::make_unique<Sim>(T, -s.pre, end, s.props); s.build(*S); S->run(); R.groundY = 0; }
+  float world(float f) const { return clock.world(f); }
   CamKey cam(float f) const { // operator's hands: slow drift, road buzz and a kick when something hits nearby
     float w = world(f); CamKey q = s.cam(*S, f, w); float a = s.shake * std::min(1.4f, q.fov / 38), t = f + float(hash32(u32(s.id[0]) * 131 + u32(s.id.size() > 1 ? s.id[1] : 0)) % 97); auto n = [&](float k, float seed) { return vnoise({t * k, seed, 3.3f}) * 2 - 1; }; vec3 e{.42f * n(1.1f, 1) + .20f * n(4.2f, 2) + .07f * n(10.f, 3), .46f * n(.9f, 4) + .20f * n(3.7f, 5) + .06f * n(9.f, 6), .30f * n(.8f, 7) + .16f * n(3.1f, 8)}; e = e * a; float kick = 0;
     for (auto& v : S->ev) { float dt = w - v.t; if (dt < 0 || dt > 1.2f) continue; static const float W8[] = {.10f, .9f, .1f, .16f, 3.2f, .07f, .8f, .5f, .8f, .2f}; float d = len(v.p - q.p); kick += W8[v.type] * v.k * std::exp(-dt * (v.type == EV_BOOM ? 4.5f : 9.f)) / (1 + sqr(d / (v.type == EV_BOOM ? 16.f : 6.f))); } kick = std::min(kick, 2.2f) * s.bump; e += vec3(n(17, 11), n(15, 12), n(13, 13)) * kick; q.p += vec3(n(16, 14), n(18, 15), n(14, 16)) * (.012f * kick) + vec3(n(1.3f, 17), n(1.1f, 18), n(1.2f, 19)) * (.02f * a);
