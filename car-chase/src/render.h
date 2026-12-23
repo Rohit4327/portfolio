@@ -1,7 +1,7 @@
 // render.h - CPU path tracer: Embree for rays, OIDN for denoising, world-space radiance cache for multi-bounce light.
 #pragma once
 #include "model.h"
-struct Inst { const Model* m = nullptr; std::vector<mat34> key{mat34{}}; vec3 tint{1, 1, 1}; bool stat = false; float glow = 1, brake = 0, head = 0; // emission scale, brake lights, headlights
+struct Inst { const Model* m = nullptr; std::vector<mat34> key{mat34{}}; vec3 tint{1, 1, 1}; bool stat = false; float glow = 1, brake = 0, head = 0; int uid = -1; // emission scale, brake lights, headlights; uid: same object from frame to frame, or -1
   mat34 at(float t) const { if (key.size() == 1) return key[0]; float f = t * (key.size() - 1); int i = std::min(int(f), int(key.size()) - 2); return mlerp(key[i], key[i + 1], f - i); } };
 struct Light { vec3 p, dir{0, -1, 0}, I; float r = .05f, cosIn = -1, cosOut = -1, range = 60; }; // I: radiant intensity
 struct CamKey { vec3 p; quat q; float fov = 40; float focus = 10; }; // vertical fov in degrees, camera looks down -Z
@@ -31,7 +31,8 @@ struct FrameSettings {
   int w = 1280, h = 536, spp = 4; u32 seed = 0; CamKey cam[5]; int camKeys = 2; float lensR = 0; float anam = 1; // lens radius (m), anamorphic squeeze of the bokeh
   float haze = .0025f, hazeH = 40; vec3 hazeTint{1, 1, 1}; float hazeG = .55f; bool shafts = true; float wet = .5f; int quality = 0; bool aovOnly = false;
 };
-struct Film { int w = 0, h = 0; std::vector<vec3> hdr, albedo, normal; std::vector<float> depth; };
+struct Seen { vec3 p; float dist = 0, tau = 0; int uid = -3; }; // the surface at a pixel near mid-shutter; uid -2 is static ground truth, -3 sky
+struct Film { int w = 0, h = 0; std::vector<vec3> hdr, albedo, normal; std::vector<float> depth; std::vector<Seen> seen; };
 struct Renderer {
   Sky sky; Smoke smoke; GroundMap skid; GICache gi; std::vector<Inst> stat, dyn; std::vector<Light> lights; RTCScene top = nullptr; std::vector<RTCGeometry> statG; FrameSettings fs; std::vector<const Inst*> ids; float groundY = 0;
   double tTrace = 0, tDenoise = 0;
@@ -39,7 +40,9 @@ struct Renderer {
   void build();                         // top level BVH for the current dynamic instances
   void train(const std::vector<std::array<CamKey, 1>>& cams, int paths, u32 seed);
   void render(Film& f); void denoise(Film& f, int quality = 6);
-  CamKey camAt(float t) const;
+  struct History { bool ok = false; int w = 0, h = 0; std::vector<vec3> I; std::vector<float> n; std::vector<Seen> seen; FrameSettings fs; std::unordered_map<int, std::vector<mat34>> key; } hist;
+  void accumulate(Film& f, int most); // blend the last finished frame along each surface's motion
+  CamKey camAt(float t) const; void lightSmoke(float sigma); // sun through the smoke itself and past the buildings
 };
 struct Grade { float exposure = 1, contrast = 1.10f, sat = 1.04f, teal = .35f, bloom = .06f, streak = .14f, grain = .022f, vignette = .32f, ca = .0012f, fade = 1, flash = 0; vec3 gain{1.05f, 1.f, .90f}; vec3 sunScreen{0, 0, -1}; /* xy in 0..1, z visibility */ float ghosts = 1; u32 seed = 0; float letter = 0; float shakeBlur = 0; };
 float meter(const Film& f, float key = .17f); // exposure that puts the scene's log average at key

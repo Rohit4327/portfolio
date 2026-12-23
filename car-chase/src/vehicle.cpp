@@ -61,10 +61,10 @@ Vehicle* car(const std::string& name) {
   printf("vehicle %-8s body %zu wheel %zu tris  wb %.2f track %.2f r %.3f half %.2f %.2f %.2f\n", name.c_str(), V->body.tris(), V->wheel[0].tris(), V->wheelbase, V->track, V->wr[0], V->half.x, V->half.y, V->half.z);
   return (gCars[name] = std::move(V)).get();
 }
-void addVehicle(std::vector<Inst>& out, const Vehicle& v, const std::vector<VehiclePose>& K, vec3 tint, float brake, float head, int wreck, u32 missing, float dt) {
-  Inst b; b.m = wreck >= 0 && v.wreck[wreck] ? v.wreck[wreck].get() : &v.body; b.tint = tint; b.brake = brake; b.head = head; b.key.clear(); for (auto& k : K) b.key.push_back(toMat(k.q, k.p)); out.push_back(b);
+void addVehicle(std::vector<Inst>& out, const Vehicle& v, const std::vector<VehiclePose>& K, vec3 tint, float brake, float head, int wreck, u32 missing, float dt, int uid) {
+  Inst b; b.uid = uid; b.m = wreck >= 0 && v.wreck[wreck] ? v.wreck[wreck].get() : &v.body; b.tint = tint; b.brake = brake; b.head = head; b.key.clear(); for (auto& k : K) b.key.push_back(toMat(k.q, k.p)); out.push_back(b);
   float total = std::fabs(K[0].spinRate) * dt; int n = std::clamp(int(std::ceil(total / .28f)) + 1, std::max<int>(2, int(K.size())), 24);
-  for (int w = 0; w < v.nw; w++) { if (missing >> w & 1) continue; Inst a; a.m = &v.wheel[w]; a.tint = tint; a.key.clear();
+  for (int w = 0; w < v.nw; w++) { if (missing >> w & 1) continue; Inst a; a.uid = uid < 0 ? -1 : uid + 1 + w; a.m = &v.wheel[w]; a.tint = tint; a.key.clear();
     for (int i = 0; i < n; i++) { float t = float(i) / (n - 1), f = t * (K.size() - 1); int j = K.size() > 1 ? std::min(int(f), int(K.size()) - 2) : 0; f -= j; const VehiclePose &A = K[j], &B = K[std::min(j + 1, int(K.size()) - 1)]; quat q = nlerp(A.q, B.q, f); vec3 p = mix(A.p, B.p, f); float st = (v.nw == 2 ? w == 0 : w < 2) ? mix(A.steer, B.steer, f) : 0; float sp = A.spin + A.spinRate * dt * t; mat34 m = toMat(q, p) * translate(v.wc[w] + vec3(0, mix(A.susp[w], B.susp[w], f), 0)) * rotY(st) * rotX(sp); a.key.push_back(m); }
     out.push_back(std::move(a)); }
 }

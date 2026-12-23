@@ -17,3 +17,4 @@ const Model* prop(const std::string& name);               // Poly Haven / downlo
 std::unique_ptr<Town> buildTown(bool full = true);
 std::unique_ptr<Town> buildTunnel();
 std::unique_ptr<Town> buildHills();
+std::unique_ptr<Model> plankRamp(float w, float l, float h); // roadworks ramp rising toward +Z, origin at its foot

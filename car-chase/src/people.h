@@ -8,7 +8,7 @@ struct Rig { // one avatar's skeleton in metres, Y up, facing +Z
   void fk(int from = 0); void turn(int bone, quat q); void aim(const std::string& bone, const std::string& child, vec3 dir); void ik(const std::string& up, const std::string& mid, const std::string& end, vec3 target, vec3 pole); void move(vec3 d);
 };
 Rig& avatar(const std::string& name);
-float clipLength(const std::string& clip);
+float clipLength(const std::string& clip); float clipSpeed(const std::string& clip); // natural ground speed, m/s
 void applyClip(Rig& r, const std::string& clip, float t, float w = 1); // w < 1 blends from the current pose; in place: horizontal travel removed
 std::unique_ptr<Model> skin(Rig& r, const std::vector<vec3>* prev = nullptr, std::vector<vec3>* keep = nullptr);
 float footing(const std::string& avatar, const std::string& clip); // lowest point of the clip

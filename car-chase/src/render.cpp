@@ -169,7 +169,13 @@ void Renderer::train(const std::vector<std::array<CamKey, 1>>& cams, int paths, 
         float m = maxc(L), cap = 12.f * (maxc(sky.sunE) * .1f + maxc(sky.avg) * sky.gain); if (m > cap) L = L * (cap / m); if (st && finite3(L)) gi.add(x, n, L * PI); if (!hit) break; } } });
 }
 
-struct PState { vec3 thr, L, alb, nrm; float depth, time, dist; u32 px; bool aov; };
+void Renderer::lightSmoke(float sigma) {
+  if (!smoke.on) return; smoke.light(sky.sunDir, sigma); const Smoke& S = smoke; const int K = 4; int nx = S.nx / K + 2, ny = S.ny / K + 2, nz = S.nz / K + 2; std::vector<float> v(size_t(nx) * ny * nz);
+  parfor(nz, [&](int z) { for (int y = 0; y < ny; y++) for (int x = 0; x < nx; x++) v[(size_t(z) * ny + y) * nx + x] = occluded(top, S.org + vec3(x, y, z) * (K * S.vs) + vec3(0, .05f, 0), sky.sunDir, 1e4f, .5f) ? 0.f : 1.f; });
+  parfor(S.nz, [&](int z) { float fz = (z + .5f) / K; int k = int(fz); fz -= k; for (int y = 0; y < S.ny; y++) { float fy = (y + .5f) / K; int j = int(fy); fy -= j; for (int x = 0; x < S.nx; x++) { float fx = (x + .5f) / K; int i = int(fx); fx -= i; auto A = [&](int a, int b, int c) { return v[(size_t(k + c) * ny + j + b) * nx + i + a]; }; float t = mix(mix(mix(A(0, 0, 0), A(1, 0, 0), fx), mix(A(0, 1, 0), A(1, 1, 0), fx), fy), mix(mix(A(0, 0, 1), A(1, 0, 1), fx), mix(A(0, 1, 1), A(1, 1, 1), fx), fy), fz); smoke.g[(size_t(z) * S.ny + y) * S.nx + x].y *= t; } } });
+}
+
+struct PState { vec3 thr, L, alb, nrm; float depth, time, dist; u32 px; bool aov; vec3 wp; float wd; int uid; };
 struct ShRay { vec3 o, d, c; float time; u32 id; };
 struct InRay { vec3 o, d, w; float time, dist; u32 id; bool mirror; };
 
@@ -195,7 +201,7 @@ static void shadePrimary(const Ctx& c, PState& p, vec3 o, vec3 d, bool hit, Hit 
   auto media = [&](float t) { if (!smokeDone) { vec3 a0 = p.alb; applySmoke(c, o, d, t, p, r); if (!p.aov) p.alb = a0; } };
   for (int pass = 0; pass < 10; pass++) {
     if (!hit) { media(1e5f); applyHaze(c, o, d, 1e5f, p.time, p, r, sq, id); p.L += p.thr * k.look(d); vec3 a = vexp(k.blur(d) * -1.f); if (!p.aov) { p.alb += aThr * vec3(1 - a.x, 1 - a.y, 1 - a.z); p.nrm += -d * .3f; p.aov = true; p.depth = 1e5f; } return; }
-    dist += h.t; Surf s; surface(c, h, o, d, p.time, dist, true, S.f(), s); vec3 V = -d;
+    dist += h.t; Surf s; surface(c, h, o, d, p.time, dist, true, S.f(), s); vec3 V = -d; if (p.uid == -3) { p.wp = s.P; p.wd = dist; p.uid = s.in->stat ? -2 : s.in->uid; }
     if (s.flags & MF_GLASS) { // thin window: reflect or pass straight through
       float F = schlick(.045f, std::fabs(dot(s.N, d))); F = std::min(1.f, 2 * F / (1 + F)); if (dot(s.N, k.sunDir) > 0) { vec3 H = norm(V + k.sunDir); p.L += p.thr * k.sunE * std::min(60.f, D_ggx(sat(dot(s.N, H)), .02f) * .25f * F); }
       if (panes++ < 2) { media(h.t); vec3 q = reflect(d, s.N); if (dot(q, s.Ng) < 0) q = reflect(d, s.Ng); iq.push_back({s.P + s.Ng * s.eps, q, p.thr * F, p.time, dist, id, true}); if (!p.aov) { p.alb += aThr * F; p.nrm += s.N * .5f; if (panes == 1) p.depth = dist; } }
@@ -217,7 +223,7 @@ static void shadePrimary(const Ctx& c, PState& p, vec3 o, vec3 d, bool hit, Hit 
 }
 
 void Renderer::render(Film& f) {
-  Timer tm; int W = fs.w, H = fs.h; f.w = W; f.h = H; size_t N = size_t(W) * H; f.hdr.assign(N, vec3(0.f)); f.albedo.assign(N, vec3(0.f)); f.normal.assign(N, vec3(0.f)); f.depth.assign(N, 0); if (gi.t.empty()) gi.init(16);
+  Timer tm; int W = fs.w, H = fs.h; f.w = W; f.h = H; size_t N = size_t(W) * H; f.hdr.assign(N, vec3(0.f)); f.albedo.assign(N, vec3(0.f)); f.normal.assign(N, vec3(0.f)); f.depth.assign(N, 0); f.seen.assign(N, Seen{{0, 0, 0}, 0, 9, -3}); if (gi.t.empty()) gi.init(16);
   const int B = 32; int tx = (W + B - 1) / B, ty = (H + B - 1) / B, spp = fs.spp; float fovT = std::tan(rad(fs.cam[0].fov) * .5f); Ctx c{*this, fs, 2 * fovT / H * .75f};
   parfor(tx * ty, [&](int ti) {
     _MM_SET_FLUSH_ZERO_MODE(_MM_FLUSH_ZERO_ON); _MM_SET_DENORMALS_ZERO_MODE(_MM_DENORMALS_ZERO_ON);
@@ -227,7 +233,7 @@ void Renderer::render(Film& f) {
       PState pp[16]; vec3 O[16], D[16]; std::unique_ptr<Sampler> dummy; alignas(16) unsigned char sb[16 * sizeof(Sampler)]; Sampler* S = (Sampler*)sb;
       for (int j = 0; j < 16; j++) { int x = bx + (j & 3), y = by + (j >> 2); bool in = x < W && y < H; valid[j] = in ? -1 : 0; if (!in) { x = std::min(x, W - 1); y = std::min(y, H - 1); } u32 px = u32(y) * W + x; new (&S[j]) Sampler(px, fs.seed, s); vec2 a = S[j].d2(), l = S[j].d2(); float time = (s + S[j].d1()) / spp; 
         CamKey k = camAt(time); float th = std::tan(rad(k.fov) * .5f); vec3 dl = norm(vec3{((x + a.x) / W * 2 - 1) * th * W / H, (1 - (y + a.y) / H * 2) * th, -1}); vec3 oo = k.p, dd; if (fs.lensR > 0) { vec2 q = diskSample(l); vec3 lp{q.x * fs.lensR / fs.anam, q.y * fs.lensR, 0}; vec3 fp = dl * (k.focus / -dl.z); dd = rot(k.q, norm(fp - lp)); oo = k.p + rot(k.q, lp); } else dd = rot(k.q, dl);
-        O[j] = oo; D[j] = dd; pp[j] = {{1, 1, 1}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, 0, time, 0, px, false};
+        O[j] = oo; D[j] = dd; pp[j] = {{1, 1, 1}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, 0, time, 0, px, false, {0, 0, 0}, 0, -3};
         rh.ray.org_x[j] = oo.x; rh.ray.org_y[j] = oo.y; rh.ray.org_z[j] = oo.z; rh.ray.dir_x[j] = dd.x; rh.ray.dir_y[j] = dd.y; rh.ray.dir_z[j] = dd.z; rh.ray.tnear[j] = .02f; rh.ray.tfar[j] = 1e5f; rh.ray.time[j] = time; rh.ray.mask[j] = ~0u; rh.ray.flags[j] = 0; rh.hit.geomID[j] = RTC_INVALID_GEOMETRY_ID; rh.hit.instID[0][j] = RTC_INVALID_GEOMETRY_ID; }
       rtcIntersect16(valid, top, &rh, &ia);
       for (int j = 0; j < 16; j++) if (valid[j]) { u32 id = u32(P.size()); P.push_back(pp[j]); bool hit = rh.hit.geomID[j] != RTC_INVALID_GEOMETRY_ID; Hit h{rh.ray.tfar[j], rh.hit.geomID[j], rh.hit.primID[j], rh.hit.instID[0][j], rh.hit.u[j], rh.hit.v[j]}; shadePrimary(c, P[id], O[j], D[j], hit, h, S[j], id, sq, iq); } }
@@ -236,12 +242,28 @@ void Renderer::render(Film& f) {
       rtcOccluded16(valid, top, &q, &oa); for (int j = 0; j < n; j++) if (q.tfar[j] >= 0) P[sq[i + j].id].L += sq[i + j].c; }
     float cap = 6.f * (maxc(sky.sunE) * .32f + maxc(sky.avg) * sky.gain * 2);
     for (size_t i = 0; i < iq.size(); i++) { const InRay& a = iq[i]; Rng r((u64(P[a.id].px) << 24) ^ (u64(fs.seed) * 0x9E3779B1ull) ^ (i * 7919)); vec3 L = indirect(c, a.o, a.d, a.time, a.dist, a.mirror, r); float m = maxc(L); if (m > cap) L = L * (cap / m); if (finite3(L)) P[a.id].L += a.w * L; }
-    float is = 1.f / spp; for (const PState& p : P) { vec3 L = finite3(p.L) ? p.L : vec3(0.f); f.hdr[p.px] += L * is; f.albedo[p.px] += p.alb * is; f.normal[p.px] += p.nrm * is; f.depth[p.px] += p.depth * is; } });
+    float is = 1.f / spp; for (const PState& p : P) { vec3 L = finite3(p.L) ? p.L : vec3(0.f); f.hdr[p.px] += L * is; f.albedo[p.px] += p.alb * is; f.normal[p.px] += p.nrm * is; f.depth[p.px] += p.depth * is; Seen& e = f.seen[p.px]; if (std::fabs(p.time - .5f) < std::fabs(e.tau - .5f)) e = {p.wp, p.wd, p.time, p.uid}; } });
   tTrace = tm.s();
 }
-void Renderer::denoise(Film& f, int quality) {
-  Timer tm; static oidn::DeviceRef dev; static oidn::FilterRef flt; static int cw = 0, ch = 0, cq = 0; static std::vector<vec3> col, alb, nrm, out;
+// Temporal steadying: follow each pixel's surface back one frame and blend the finished picture found there, to calm denoiser flicker.
+static CamKey camOf(const FrameSettings& fs, float t) { if (fs.camKeys < 2) return fs.cam[0]; float f = t * (fs.camKeys - 1); int i = std::min(int(f), fs.camKeys - 2); f -= i; const CamKey &a = fs.cam[i], &b = fs.cam[i + 1]; return {mix(a.p, b.p, f), nlerp(a.q, b.q, f), mix(a.fov, b.fov, f), mix(a.focus, b.focus, f)}; }
+static bool toPix(const CamKey& k, int W, int H, vec3 p, float& x, float& y) { vec3 d = rot(conj(k.q), p - k.p); if (-d.z < .05f) return false; float th = std::tan(rad(k.fov) * .5f), z = -d.z; x = (d.x / (z * th * W / H) * .5f + .5f) * W; y = (.5f - d.y / (z * th) * .5f) * H; return true; }
+static mat34 keyAt(const std::vector<mat34>& k, float t) { if (k.size() == 1) return k[0]; float f = t * (k.size() - 1); int i = std::min(int(f), int(k.size()) - 2); return mlerp(k[i], k[i + 1], f - i); }
+void Renderer::accumulate(Film& f, int most) {
+  int W = f.w, H = f.h; size_t N = size_t(W) * H; History& h = hist; const std::vector<vec3>& I = f.hdr; std::vector<vec3> out = I; std::vector<float> cnt(N, 1.f); std::unordered_map<int, std::vector<mat34>> now; for (auto& i : dyn) if (i.uid >= 0) now[i.uid] = i.key;
+  if (h.ok && h.w == W && h.h == H && most > 1) { std::unordered_map<int, std::pair<const std::vector<mat34>*, const std::vector<mat34>*>> mv; for (auto& [u, k] : now) { auto it = h.key.find(u); if (it != h.key.end()) mv[u] = {&k, &it->second}; }
+    parfor(H, [&](int y) { for (int x = 0; x < W; x++) { size_t i = size_t(y) * W + x; const Seen& s = f.seen[i]; vec3 q = s.p; float want; if (s.uid == -1) continue; { bool edge = false; static const int DX[] = {1, -1, 0, 0}, DY[] = {0, 0, 1, -1}; for (int k = 0; k < 4; k++) { int X = std::clamp(x + DX[k], 0, W - 1), Y = std::clamp(y + DY[k], 0, H - 1); const Seen& e = f.seen[size_t(Y) * W + X]; edge |= e.uid != s.uid || std::fabs(e.dist - s.dist) > .06f * s.dist + .1f; } if (edge) continue; } float mx, my; 
+      if (s.uid == -3) { CamKey a = camOf(fs, .5f), b = camOf(h.fs, .5f); float th = std::tan(rad(a.fov) * .5f); vec3 d = rot(a.q, norm(vec3{((x + .5f) / W * 2 - 1) * th * W / H, (1 - (y + .5f) / H * 2) * th, -1})); float x1, y1; if (!toPix(b, W, H, b.p + d * 100.f, x1, y1)) continue; mx = x1 - x - .5f; my = y1 - y - .5f; want = 0; }
+      else { if (s.uid >= 0) { auto it = mv.find(s.uid); if (it == mv.end()) continue; q = keyAt(*it->second.second, s.tau).pt(inverse(keyAt(*it->second.first, s.tau)).pt(s.p)); } CamKey a = camOf(fs, s.tau), b = camOf(h.fs, s.tau); float x0, y0, x1, y1; if (!toPix(a, W, H, s.p, x0, y0) || !toPix(b, W, H, q, x1, y1)) continue; mx = x1 - x0; my = y1 - y0; want = len(q - b.p); }
+      float u = x + mx, v = y + my; int ix = int(std::floor(u)), iy = int(std::floor(v)); if (ix < 0 || iy < 0 || ix + 1 >= W || iy + 1 >= H) continue; float a = u - ix, b = v - iy; vec3 c{0, 0, 0}; float w = 0, n = 0; for (int k = 0; k < 4; k++) { size_t j = size_t(iy + (k >> 1)) * W + ix + (k & 1); const Seen& e = h.seen[j]; if (e.uid != s.uid || (want > 0 && std::fabs(e.dist - want) > .03f * want + .05f)) continue; float z = ((k & 1) ? a : 1 - a) * ((k >> 1) ? b : 1 - b); c += h.I[j] * z; n += h.n[j] * z; w += z; } if (w < .25f) continue; c = c / w; n /= w;
+      vec3 lo{1e9f, 1e9f, 1e9f}, hi{0, 0, 0}; for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) { int X = std::clamp(x + dx, 0, W - 1), Y = std::clamp(y + dy, 0, H - 1); const vec3& t = I[size_t(Y) * W + X]; lo = vmin(lo, t); hi = vmax(hi, t); } vec3 pad = (hi + lo) * .04f; c = vmin(vmax(c, lo - pad), hi + pad);
+      float sp = std::hypot(mx, my), cap = mix(float(most), 1.35f, smooth(5, 28, sp)); n = std::min(n + 1, cap); out[i] = mix(c, I[i], 1 / n); cnt[i] = n; } }, 4); }
+  f.hdr = out; h.I = std::move(out); h.n = std::move(cnt); h.seen = f.seen; h.w = W; h.h = H; h.fs = fs; h.key = std::move(now); h.ok = true;
+}
+void Renderer::denoise(Film& f, int quality) { if (const char* q = getenv("DNQ")) quality = atoi(q); // guides are denoised first, so the colour pass can trust their edges
+  Timer tm; static oidn::DeviceRef dev; static oidn::FilterRef flt, fa, fn; static int cw = 0, ch = 0, cq = 0; static std::vector<vec3> col, alb, nrm, out; static const bool pre = getenv("PRE");
   if (!dev) { dev = oidn::newDevice(oidn::DeviceType::CPU); dev.set("setAffinity", false); dev.commit(); } size_t N = size_t(f.w) * f.h;
-  if (cw != f.w || ch != f.h || cq != quality) { col.resize(N); alb.resize(N); nrm.resize(N); out.resize(N); flt = dev.newFilter("RT"); flt.setImage("color", col.data(), oidn::Format::Float3, f.w, f.h); flt.setImage("albedo", alb.data(), oidn::Format::Float3, f.w, f.h); flt.setImage("normal", nrm.data(), oidn::Format::Float3, f.w, f.h); flt.setImage("output", out.data(), oidn::Format::Float3, f.w, f.h); flt.set("hdr", true); flt.set("quality", oidn::Quality(quality)); flt.commit(); cw = f.w; ch = f.h; cq = quality; }
-  col = f.hdr; for (size_t i = 0; i < N; i++) { alb[i] = {sat(f.albedo[i].x), sat(f.albedo[i].y), sat(f.albedo[i].z)}; nrm[i] = f.normal[i]; } flt.execute(); const char* e; if (dev.getError(e) != oidn::Error::None) fprintf(stderr, "oidn: %s\n", e); f.hdr = out; tDenoise = tm.s();
+  if (cw != f.w || ch != f.h || cq != quality) { col.resize(N); alb.resize(N); nrm.resize(N); out.resize(N); auto F3 = oidn::Format::Float3; flt = dev.newFilter("RT"); flt.setImage("color", col.data(), F3, f.w, f.h); flt.setImage("albedo", alb.data(), F3, f.w, f.h); flt.setImage("normal", nrm.data(), F3, f.w, f.h); flt.setImage("output", out.data(), F3, f.w, f.h); flt.set("hdr", true); flt.set("cleanAux", pre); flt.set("quality", oidn::Quality(quality)); flt.commit();
+    fa = dev.newFilter("RT"); fa.setImage("albedo", alb.data(), F3, f.w, f.h); fa.setImage("output", alb.data(), F3, f.w, f.h); fa.set("quality", oidn::Quality(4)); fa.commit(); fn = dev.newFilter("RT"); fn.setImage("normal", nrm.data(), F3, f.w, f.h); fn.setImage("output", nrm.data(), F3, f.w, f.h); fn.set("quality", oidn::Quality(4)); fn.commit(); cw = f.w; ch = f.h; cq = quality; }
+  col = f.hdr; for (size_t i = 0; i < N; i++) { alb[i] = {sat(f.albedo[i].x), sat(f.albedo[i].y), sat(f.albedo[i].z)}; nrm[i] = f.normal[i]; } if (pre) { fa.execute(); fn.execute(); } flt.execute(); const char* e; if (dev.getError(e) != oidn::Error::None) fprintf(stderr, "oidn: %s\n", e); f.hdr = out; tDenoise = tm.s();
 }

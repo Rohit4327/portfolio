@@ -8,7 +8,7 @@ struct Curve { std::vector<Key> k; Curve(float c = 0) : k{{0, c}} {} Curve(std::
 struct Jump { float t, vy, pitch = 0, roll = 0; };                                    // leaves the ground at t with vertical speed vy
 struct CarCfg {
   std::string model = "hero"; vec3 tint{.30f, .72f, .01f}; const Path* path = nullptr; float s0 = 0; Curve speed{20.f}, side{0.f}, slip{0.f}; float slipGain = 1.f, dir = 1; std::vector<Jump> jumps;
-  float crash = 1e9f; vec3 kick{0, 0, 0}, twist{0, 0, 0}; int wreck0 = -1, wreck = 1; u32 lose = 0; float smoke = 1, dust = 1, roll = 1; bool lights = true, rider = false; float y = 0; Curve lift{0.f};
+  float crash = 1e9f; vec3 kick{0, 0, 0}, twist{0, 0, 0}; int wreck0 = -1, wreck = 1; u32 lose = 0; float smoke = 1, dust = 1, roll = 1; bool lights = true, rider = false; float y = 0; Curve lift{0.f}, burn{0.f}; float lightsAt = -1e9f; bool eject = true; // burn: extra rear wheel speed, m/s
 };
 struct Car {
   CarCfg c; Vehicle* v = nullptr; int body = -1; bool dyn = false; std::vector<VehiclePose> H; std::vector<float> V, S, slip, thr, brk, rpm, air; std::vector<vec3> P; float dt = 1 / 240.f, t0 = 0; mat34 rel; int lastEv = -1000;
@@ -27,7 +27,7 @@ struct Glow { vec3 p; vec3 I; float r, t0, tau; }; // short-lived lights: muzzle
 enum { CH_SPLINTER, CH_PLANK, CH_GLASS, CH_STONE, CH_PAPER, CH_APPLE, CH_LIME, CH_ONION, CH_ORANGE, CH_TOMATO, CH_LEMON, CH_TILE, CH_METAL, CH_LEAF, CH_N };
 const Model* chipModel(int k);
 struct Sim {
-  Town& T; float t0, t1, dt = 1 / 240.f, t = 0; int step = 0; Phys ph; std::vector<std::unique_ptr<Car>> cars; std::vector<Rec> recs; std::vector<Puff> puffs; std::vector<Chip> chips; std::vector<Spark> sparks; std::vector<Dab> dabs; std::vector<Event> ev; std::vector<Ped> peds; std::vector<Glow> glows; Rng r{7};
+  Town& T; float t0, t1, dt = 1 / 240.f, t = 0; int step = 0; bool live = false; Phys ph; std::vector<std::unique_ptr<Car>> cars; std::vector<Rec> recs; std::vector<Puff> puffs; std::vector<Chip> chips; std::vector<Spark> sparks; std::vector<Dab> dabs; std::vector<Event> ev; std::vector<Ped> peds; std::vector<Glow> glows; Rng r{7};
   std::vector<std::pair<float, std::function<void()>>> script; std::vector<std::function<void(float)>> tick; std::vector<int> owner; // physics id -> car (>=0), rec (-2-i) or -1
   Sim(Town& town, float a, float b, bool props = true); int car(const CarCfg& c); int body(const Model* m, const mat34& x, float mass, const std::vector<PBox>& parts, vec3 tint = {1, 1, 1}, float cyl = 0); void at(float when, std::function<void()> f) { script.push_back({when, std::move(f)}); }
   void clear(vec3 p, float rad); // take furniture out of a camera's or an actor's way

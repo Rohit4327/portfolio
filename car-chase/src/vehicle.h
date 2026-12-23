@@ -7,4 +7,4 @@ struct Vehicle { // origin on the ground at mid wheelbase, +Z forward, +Y up, me
 extern std::map<std::string, std::unique_ptr<Vehicle>> gCars;
 Vehicle* car(const std::string& name); // loads on first use
 struct VehiclePose { vec3 p{0, 0, 0}; quat q; float spin = 0, spinRate = 0, steer = 0, susp[4] = {0, 0, 0, 0}; }; // susp: wheel travel
-void addVehicle(std::vector<Inst>& out, const Vehicle& v, const std::vector<VehiclePose>& keys, vec3 tint, float brake, float head, int wreck = -1, u32 missingWheels = 0, float dt = 1.f / 48);
+void addVehicle(std::vector<Inst>& out, const Vehicle& v, const std::vector<VehiclePose>& keys, vec3 tint, float brake, float head, int wreck = -1, u32 missingWheels = 0, float dt = 1.f / 48, int uid = -1);
