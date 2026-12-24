@@ -87,7 +87,7 @@ Check the physics and the camera of every shot in half a minute, without tracing
 CHASE_DRY=1 $OUT/film audit
 ```
 
-The score needs its takes first. Each file in `music/` is one request for [ACE-Step 1.5](https://huggingface.co/ACE-Music/Ace-Step1.5), played with [acestep.cpp](https://github.com/ServeurpersoCom/acestep.cpp). Put the results in `data/music` as 48 kHz, 24 bit WAV files under the same names. Then make the sound:
+The score needs its takes first. Each of the seven files in `music/` is a request for [ACE-Step 1.5](https://huggingface.co/ACE-Music/Ace-Step1.5) that already holds the plan its language model wrote, so only the sound is left to make. Play them with the `ace-synth` program of [acestep.cpp](https://github.com/ServeurpersoCom/acestep.cpp) and put the results in `data/music` as 48 kHz, 24 bit WAV files under the same names. Then make the sound:
 
 ```bash
 $OUT/sound tracks tracks.bin && $OUT/sound mix tracks.bin mix.wav
