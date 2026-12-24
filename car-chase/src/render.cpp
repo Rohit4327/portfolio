@@ -91,6 +91,7 @@ static void surface(const Ctx& c, const Hit& h, vec3 o, vec3 d, float time, floa
   vec3 base = m.base; s.metal = m.metal; s.rough = m.rough; s.coat = m.coat; s.coatRough = m.coatRough; s.emis = m.emis * ((m.flags & MF_BRAKE) ? in.brake : (m.flags & MF_HEAD) ? in.head : in.glow); s.opacity = m.opacity; vec2 uv{0, 0}; float lod = 0;
   if (!p.UV.empty()) {
     vec2 t0 = p.UV[i[0]], t1 = p.UV[i[1]] - t0, t2 = p.UV[i[2]] - t0; uv = t0 + t1 * h.u + t2 * h.v; uv = {uv.x * m.uvScale.x + m.uvOff.x, uv.y * m.uvScale.y + m.uvOff.y};
+    if (m.flags & MF_LOOSE) { float q = vnoise(vec3(uv.x * .62f + 9, uv.y * .62f + 4, (h.inst % 61) * 1.7f)) * 6 + .22f * vnoise(vec3(uv.x * 5, uv.y * 5, 3)), f = q - std::floor(q); u32 j = hash32(u32(int(q) + (f + (dither - .5f) * .3f > .5f)) * 7919u + 13u); uv = {uv.x + u2f(j), uv.y + u2f(hash32(j))}; }
     float ua = std::fabs(t1.x * t2.y - t1.y * t2.x) * std::fabs(m.uvScale.x * m.uvScale.y), wa = len(cross(x.dir(e1), x.dir(e2))); float cw = c.cone * dist / std::max(.12f, -dot(s.N, d));
     float k = ua > 0 && wa > 0 ? std::sqrt(ua / wa) * cw : 0; auto L = [&](int id) { const Tex& t = *gTex[id]; return k > 0 ? std::log2(std::max(1e-6f, k * std::sqrt(float(t.w) * t.h))) - (detail ? .35f : -.6f) : 0.f; };
     if (m.tBase >= 0) { vec4 q = texSample(m.tBase, uv, L(m.tBase), dither); base = base * q.xyz(); s.opacity *= q.w; }
