@@ -12,8 +12,8 @@ struct Sky {
   vec3 look(vec3 d) const; vec3 blur(vec3 d) const; float warp(float v) const; float vMap = .25f, vSun = .25f;
 };
 struct Smoke { // one dense grid per frame, resampled around whatever is burning or skidding
-  int nx = 0, ny = 0, nz = 0; vec3 org; float vs = .15f; std::vector<vec4> g; bool on = false; vec3 albedo{.80f, .78f, .74f}; float foam = 0; /* share of water: spray scatters light many times and stays white from every side */ float fireGain = 0; // g: density, sunlight, heat, soot
-  vec4 tri(vec3 p) const; aabb box() const { return {org, org + vec3(nx * vs, ny * vs, nz * vs)}; }
+  int nx = 0, ny = 0, nz = 0; vec3 org; float vs = .15f; std::vector<vec4> g; std::vector<float> clear; /* sun through the smoke alone, for the surfaces under it */ bool on = false; vec3 albedo{.80f, .78f, .74f}; float foam = 0; /* share of water: spray scatters light many times and stays white from every side */ float fireGain = 0; // g: density, sunlight, heat, soot
+  vec4 tri(vec3 p) const; float sun(vec3 p) const; aabb box() const { return {org, org + vec3(nx * vs, ny * vs, nz * vs)}; }
   void init(vec3 lo, vec3 hi, float voxel, size_t maxVox = 2600000); void light(vec3 sunDir, float sigma);
 };
 struct GroundMap { float x0 = 0, z0 = 0, cs = .05f; int n = 0; std::vector<float> d; // rubber laid on the road

@@ -43,9 +43,13 @@ vec4 Smoke::tri(vec3 p) const {
   vec3 q = (p - org) / vs - vec3(.5f); q.x = clampf(q.x, 0, nx - 1.001f); q.y = clampf(q.y, 0, ny - 1.001f); q.z = clampf(q.z, 0, nz - 1.001f); int x = int(q.x), y = int(q.y), z = int(q.z); float fx = q.x - x, fy = q.y - y, fz = q.z - z;
   size_t i = (size_t(z) * ny + y) * nx + x, sy = nx, sz = size_t(nx) * ny; const vec4* v = &g[i]; return mix4(mix4(mix4(v[0], v[1], fx), mix4(v[sy], v[sy + 1], fx), fy), mix4(mix4(v[sz], v[sz + 1], fx), mix4(v[sz + sy], v[sz + sy + 1], fx), fy), fz);
 }
+float Smoke::sun(vec3 p) const {
+  vec3 q = (p - org) / vs - vec3(.5f); q.x = clampf(q.x, 0, nx - 1.001f); q.y = clampf(q.y, 0, ny - 1.001f); q.z = clampf(q.z, 0, nz - 1.001f); int x = int(q.x), y = int(q.y), z = int(q.z); float fx = q.x - x, fy = q.y - y, fz = q.z - z;
+  const float* v = &clear[(size_t(z) * ny + y) * nx + x]; size_t sy = nx, sz = size_t(nx) * ny; return mix(mix(mix(v[0], v[1], fx), mix(v[sy], v[sy + 1], fx), fy), mix(mix(v[sz], v[sz + 1], fx), mix(v[sz + sy], v[sz + sy + 1], fx), fy), fz);
+}
 void Smoke::light(vec3 L, float sigma) { // transmittance towards the sun, marched in growing steps
   std::vector<float> s(g.size()); aabb b = box(); auto near = [&](vec3 p) { vec3 q = (p - org) / vs; return g[(size_t(std::min(nz - 1, int(q.z))) * ny + std::min(ny - 1, int(q.y))) * nx + std::min(nx - 1, int(q.x))].x; };
-  parfor(nz, [&](int z) { for (int y = 0; y < ny; y++) for (int x = 0; x < nx; x++) { size_t i = (size_t(z) * ny + y) * nx + x; vec3 p = org + vec3(x + .5f, y + .5f, z + .5f) * vs; float od = 0, st = vs * 1.6f; vec3 q = p + L * (st * .6f); for (int k = 0; k < 10 && b.has(q); k++) { od += near(q) * st; st *= 1.35f; q += L * st; if (od * sigma > 5) break; } s[i] = std::exp(-od * sigma); } }); for (size_t i = 0; i < s.size(); i++) g[i].y = s[i];
+  parfor(nz, [&](int z) { for (int y = 0; y < ny; y++) for (int x = 0; x < nx; x++) { size_t i = (size_t(z) * ny + y) * nx + x; vec3 p = org + vec3(x + .5f, y + .5f, z + .5f) * vs; float od = 0, st = vs * 1.6f; vec3 q = p + L * (st * .6f); for (int k = 0; k < 10 && b.has(q); k++) { od += near(q) * st; st *= 1.35f; q += L * st; if (od * sigma > 5) break; } s[i] = std::exp(-od * sigma); } }); for (size_t i = 0; i < s.size(); i++) g[i].y = s[i]; clear = std::move(s);
 }
 
 // ---- radiance cache --------------------------------------------------------
@@ -134,8 +138,8 @@ static vec3 sampleLights(const Ctx& c, const Surf& s, vec3 V, float time, Rng& r
   if (wsum <= 0) return {0, 0, 0}; vec3 L = pick * (wsum / pw); if (occluded(c.R.top, s.P + s.Ng * s.eps, pd, pt - .02f, time)) return {0, 0, 0}; return L;
 }
 static vec3 jitterSun(const Sky& k, vec2 u) { vec3 t, b; basis(k.sunDir, t, b); vec2 q = diskSample(u); return norm(k.sunDir + t * (q.x * k.sunRad) + b * (q.y * k.sunRad)); }
-static float smokeSun(const Renderer& R, vec3 p) { if (!R.smoke.on) return 1; aabb b = R.smoke.box(); if (b.has(p)) return R.smoke.tri(p).y; // march into the grid for ground just outside it
-  vec3 L = R.sky.sunDir; float t0 = 0, t1 = 60; for (int a = 0; a < 3; a++) { if (std::fabs(L[a]) < 1e-5f) { if (p[a] < b.lo[a] || p[a] > b.hi[a]) return 1; continue; } float x = (b.lo[a] - p[a]) / L[a], y = (b.hi[a] - p[a]) / L[a]; if (x > y) std::swap(x, y); t0 = std::max(t0, x); t1 = std::min(t1, y); } if (t0 >= t1) return 1; return R.smoke.tri(p + L * (t0 + 1e-3f)).y; }
+static float smokeSun(const Renderer& R, vec3 p) { if (!R.smoke.on) return 1; aabb b = R.smoke.box(); if (b.has(p)) return R.smoke.sun(p); // march into the grid for ground just outside it
+  vec3 L = R.sky.sunDir; float t0 = 0, t1 = 60; for (int a = 0; a < 3; a++) { if (std::fabs(L[a]) < 1e-5f) { if (p[a] < b.lo[a] || p[a] > b.hi[a]) return 1; continue; } float x = (b.lo[a] - p[a]) / L[a], y = (b.hi[a] - p[a]) / L[a]; if (x > y) std::swap(x, y); t0 = std::max(t0, x); t1 = std::min(t1, y); } if (t0 >= t1) return 1; return R.smoke.sun(p + L * (t0 + 1e-3f)); }
 
 // Outgoing radiance at a secondary hit: sun + lights + cached bounce light.
 static vec3 radianceAt(const Ctx& c, const Surf& s, vec3 d, float time, Rng& r) {
@@ -172,7 +176,7 @@ void Renderer::train(const std::vector<std::array<CamKey, 1>>& cams, int paths, 
 
 void Renderer::lightSmoke(float sigma) {
   if (!smoke.on) return; smoke.light(sky.sunDir, sigma); const Smoke& S = smoke; const int K = 4; int nx = S.nx / K + 2, ny = S.ny / K + 2, nz = S.nz / K + 2; std::vector<float> v(size_t(nx) * ny * nz);
-  parfor(nz, [&](int z) { for (int y = 0; y < ny; y++) for (int x = 0; x < nx; x++) v[(size_t(z) * ny + y) * nx + x] = occluded(top, S.org + vec3(x, y, z) * (K * S.vs) + vec3(0, .05f, 0), sky.sunDir, 1e4f, .5f) ? 0.f : 1.f; });
+  parfor(nz, [&](int z) { for (int x = 0; x < nx; x++) { float hi = (ny - 1) * K * S.vs, floor = -1e9f; vec3 o = S.org + vec3(x, 0, z) * (K * S.vs); Hit h; if (trace1(top, o + vec3(0, hi, 0), {0, -1, 0}, hi + .5f, .5f, h)) floor = o.y + hi - h.t + .06f; for (int y = 0; y < ny; y++) { vec3 q = o + vec3(0, y * K * S.vs + .05f, 0); q.y = std::max(q.y, floor); v[(size_t(z) * ny + y) * nx + x] = occluded(top, q, sky.sunDir, 1e4f, .5f) ? 0.f : 1.f; } } }); // samples under the road are lifted onto it
   parfor(S.nz, [&](int z) { float fz = (z + .5f) / K; int k = int(fz); fz -= k; for (int y = 0; y < S.ny; y++) { float fy = (y + .5f) / K; int j = int(fy); fy -= j; for (int x = 0; x < S.nx; x++) { float fx = (x + .5f) / K; int i = int(fx); fx -= i; auto A = [&](int a, int b, int c) { return v[(size_t(k + c) * ny + j + b) * nx + i + a]; }; float t = mix(mix(mix(A(0, 0, 0), A(1, 0, 0), fx), mix(A(0, 1, 0), A(1, 1, 0), fx), fy), mix(mix(A(0, 0, 1), A(1, 0, 1), fx), mix(A(0, 1, 1), A(1, 1, 1), fx), fy), fz); smoke.g[(size_t(z) * S.ny + y) * S.nx + x].y *= t; } } });
 }
 
