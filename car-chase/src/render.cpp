@@ -194,19 +194,25 @@ static void applyHaze(const Ctx& c, vec3 o, vec3 d, float t, float time, PState&
   if (f.shafts) { float x = -std::log(1 - r.f() * (1 - T)) / std::max(sg, 1e-7f); x = std::min(x, tm * .999f); vec3 q = o + d * x; sq.push_back({q, k.sunDir, sc * smokeSun(c.R, q), time, id}); } else p.L += sc * .5f;
   p.thr = p.thr * T;
 }
-static void applySmoke(const Ctx& c, vec3 o, vec3 d, float t, PState& p, Rng& r) {
+// The air between the camera and a puff of smoke dims it and lays its own glow over it, exactly as it does for everything else at that distance.
+static void veil(const Ctx& c, vec3 o, vec3 d, float t, float cover, vec3& L, PState& p, Rng& r, std::vector<ShRay>& sq, u32 id) {
+  const auto& f = c.fs; if (f.haze <= 0 || cover < .004f || t < 1) return; const Sky& k = c.R.sky; float sg = f.haze * std::exp(-std::max(0.f, o.y) / f.hazeH), kh = d.y / f.hazeH; float od = std::min(5.f, std::fabs(kh * t) < 1e-3f ? sg * t : sg * (1 - std::exp(-std::max(-6.f, kh * t))) / kh);
+  float T = std::exp(-od), cs = dot(d, k.sunDir), g = f.hazeG; float ph = (1 - g * g) / (4 * PI * std::pow(1 + g * g - 2 * g * cs, 1.5f)); vec3 amb = k.blur(norm(vec3(d.x, std::max(.06f, std::fabs(d.y)), d.z))) * f.hazeTint; L = L * T + amb * ((1 - T) * cover); vec3 sc = p.thr * k.sunE * f.hazeTint * ((1 - T) * ph * .55f * cover); sg = std::max(od / t, 1e-7f);
+  if (f.shafts) { float x = std::min(-std::log(1 - r.f() * (1 - T)) / sg, t * .999f); vec3 q = o + d * x; sq.push_back({q, k.sunDir, sc, p.time, id}); } else p.L += sc * .5f;
+}
+static void applySmoke(const Ctx& c, vec3 o, vec3 d, float t, PState& p, Rng& r, std::vector<ShRay>& sq, u32 id) {
   const Smoke& S = c.R.smoke; if (!S.on) return; aabb b = S.box(); float t0 = 0, t1 = t; for (int a = 0; a < 3; a++) { float inv = 1.f / (std::fabs(d[a]) < 1e-6f ? 1e-6f : d[a]), x = (b.lo[a] - o[a]) * inv, y = (b.hi[a] - o[a]) * inv; if (x > y) std::swap(x, y); t0 = std::max(t0, x); t1 = std::min(t1, y); } if (t0 >= t1) return;
-  float step = std::max(S.vs * 1.1f, (t1 - t0) / 48); const Sky& k = c.R.sky; float cs = dot(d, k.sunDir), g1 = .55f, g2 = -.15f; auto hg = [&](float g) { return (1 - g * g) / (4 * PI * std::pow(1 + g * g - 2 * g * cs, 1.5f)); }; vec3 sun = k.sunE * ((hg(g1) * .6f + hg(g2) * .4f) * 1.6f + .17f * S.foam), amb = k.avg * k.gain * .85f; float T = 1; vec3 L{0, 0, 0}; float maxA = 0;
+  float step = std::max(S.vs * 1.1f, (t1 - t0) / 48); const Sky& k = c.R.sky; float cs = dot(d, k.sunDir), g1 = .55f, g2 = -.15f; auto hg = [&](float g) { return (1 - g * g) / (4 * PI * std::pow(1 + g * g - 2 * g * cs, 1.5f)); }; vec3 sun = k.sunE * ((hg(g1) * .6f + hg(g2) * .4f) * 1.6f + .17f * S.foam), amb = mix(vec3(lum(k.avg)), k.avg, .45f) * k.gain * .85f; float T = 1; vec3 L{0, 0, 0}; float maxA = 0, far = 0;
   for (float x = t0 + step * r.f(); x < t1; x += step) { vec3 q = o + d * x; vec4 v = S.tri(q); float dn = v.x, ht = v.z, sT = v.y; if (dn <= 1e-3f && ht <= 1e-3f) continue; float a = 1 - std::exp(-dn * step), soot = sat(v.w / std::max(dn, 1e-3f)); vec3 al = mix(S.albedo, vec3(.045f, .040f, .036f), soot); float up = S.tri(q + vec3(0, .55f, 0)).x; vec3 li = al * (sun * sT + amb * ((.50f + .62f * std::exp(-up * .9f)) * (.80f + .20f * sT)));
     for (const Light& l : c.R.lights) { vec3 e = l.p - q; float r2 = dot(e, e); if (r2 < l.range * l.range) li += al * l.I * (lightAtten(l, norm(e)) * .08f / std::max(r2, .3f)); }
     if (ht > .02f && S.fireGain > 0) { float h = std::min(ht / std::max(dn, .4f), 1.6f); li += vec3(1.f, .34f * h, .07f * h * h) * (S.fireGain * h * h * (.35f + .65f * h)); a = std::max(a, 1 - std::exp(-ht * step * 1.2f)); }
-    L += li * (T * a); T *= 1 - a; maxA = 1 - T; if (T < .01f) { T = 0; break; } }
-  p.L += p.thr * L; p.thr = p.thr * T; if (maxA > 0) { p.alb = p.alb * T + vec3(.7f) * (1 - T); }
+    L += li * (T * a); far += T * a * x; T *= 1 - a; maxA = 1 - T; if (T < .01f) { T = 0; break; } }
+  if (maxA > 0) veil(c, o, d, far / maxA, maxA, L, p, r, sq, id); p.L += p.thr * L; p.thr = p.thr * T; if (maxA > 0) { p.alb = p.alb * T + vec3(.7f) * (1 - T); }
 }
 
 static void shadePrimary(const Ctx& c, PState& p, vec3 o, vec3 d, bool hit, Hit h, Sampler& S, u32 id, std::vector<ShRay>& sq, std::vector<InRay>& iq) {
   Renderer& R = c.R; Rng& r = S.r; const Sky& k = R.sky; float dist = 0; vec3 aThr{1, 1, 1}; bool smokeDone = false; int panes = 0;
-  auto media = [&](float t) { if (!smokeDone) { vec3 a0 = p.alb; applySmoke(c, o, d, t, p, r); if (!p.aov) p.alb = a0; } };
+  auto media = [&](float t) { if (!smokeDone) { vec3 a0 = p.alb; applySmoke(c, o, d, t, p, r, sq, id); if (!p.aov) p.alb = a0; } };
   for (int pass = 0; pass < 10; pass++) {
     if (!hit) { media(1e5f); applyHaze(c, o, d, 1e5f, p.time, p, r, sq, id); p.L += p.thr * k.look(d); vec3 a = vexp(k.blur(d) * -1.f); if (!p.aov) { p.alb += aThr * vec3(1 - a.x, 1 - a.y, 1 - a.z); p.nrm += -d * .3f; p.aov = true; p.depth = 1e5f; } return; }
     dist += h.t; Surf s; surface(c, h, o, d, p.time, dist, true, S.f(), s); vec3 V = -d; if (p.uid == -3) { p.wp = s.P; p.wd = dist; p.uid = s.in->stat ? -2 : s.in->uid; }
@@ -217,7 +223,7 @@ static void shadePrimary(const Ctx& c, PState& p, vec3 o, vec3 d, bool hit, Hit 
       vec3 tr = mix(vec3(1, 1, 1), s.base, sat(s.opacity * 1.2f)) * (1 - F) * .94f; p.L += p.thr * s.emis; p.thr = p.thr * tr; aThr = aThr * tr; if (maxc(aThr) < .02f) { if (!p.aov) { p.nrm += s.N * .5f; p.aov = true; } return; } o = s.P + d * (s.eps * 2); hit = trace1(R.top, o, d, 1e5f, p.time, h); continue; }
     media(h.t); { vec3 o2 = o; applyHaze(c, o2, d, h.t, p.time, p, r, sq, id); }
     p.L += p.thr * s.emis; float nv = std::max(1e-3f, dot(s.N, V)); vec3 so = s.P + s.Ng * s.eps;
-    if (s.flags & MF_WATER) { float F = schlick(.02f, nv); vec3 q = reflect(d, s.N); if (q.y < .02f) { q.y = .02f; q = norm(q); } if (!p.aov) { p.alb += aThr * (.3f + .6f * F); p.nrm += s.N; p.aov = true; p.depth = dist; } p.L += p.thr * s.base * (skyAmbient(R, {0, 1, 0}) * INVPI + k.sunE * (sat(k.sunDir.y) * .12f)) * (1 - F); vec3 H = norm(V + k.sunDir); sq.push_back({so, jitterSun(k, S.d2()), p.thr * k.sunE * std::min(80.f, D_ggx(sat(dot(s.N, H)), .012f) * .25f * F), p.time, id}); vec3 rt = p.thr * F; if (R.smoke.on) { PState m = p; m.L = {0, 0, 0}; m.thr = rt; applySmoke(c, so, q, 60, m, r); p.L += m.L; rt = m.thr; } iq.push_back({so, q, rt, p.time, dist, id, true}); return; }
+    if (s.flags & MF_WATER) { float F = schlick(.02f, nv); vec3 q = reflect(d, s.N); if (q.y < .02f) { q.y = .02f; q = norm(q); } if (!p.aov) { p.alb += aThr * (.3f + .6f * F); p.nrm += s.N; p.aov = true; p.depth = dist; } p.L += p.thr * s.base * (skyAmbient(R, {0, 1, 0}) * INVPI + k.sunE * (sat(k.sunDir.y) * .12f)) * (1 - F); vec3 H = norm(V + k.sunDir); sq.push_back({so, jitterSun(k, S.d2()), p.thr * k.sunE * std::min(80.f, D_ggx(sat(dot(s.N, H)), .012f) * .25f * F), p.time, id}); vec3 rt = p.thr * F; if (R.smoke.on) { PState m = p; m.L = {0, 0, 0}; m.thr = rt; applySmoke(c, so, q, 60, m, r, sq, id); p.L += m.L; rt = m.thr; } iq.push_back({so, q, rt, p.time, dist, id, true}); return; }
     vec3 f0 = mix(vec3(.04f), s.base, s.metal); float Fc = s.coat > 0 ? schlick(.04f, nv) * s.coat : 0; vec3 F = schlickR(f0, nv, s.rough);
     if (!p.aov) { p.alb += aThr * mix(s.base, vec3(1, 1, 1), sat(Fc + (s.metal > .5f ? 0 : .3f * F.x * (1 - s.rough)))); p.nrm += s.N; p.aov = true; if (p.depth <= 0) p.depth = dist; }
     if (maxc(k.sunE) > 0 && dot(s.Ng, k.sunDir) > 0) { vec3 f = evalDirect(s, V, k.sunDir, k.sunRad * 1.6f); if (maxc(f) > 0) { f = vmin(f, vec3(40.f)); sq.push_back({so, jitterSun(k, S.d2()), p.thr * f * k.sunE * smokeSun(R, s.P), p.time, id}); } }
