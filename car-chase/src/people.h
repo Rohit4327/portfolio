@@ -10,7 +10,7 @@ struct Rig { // one avatar's skeleton in metres, Y up, facing +Z
 Rig& avatar(const std::string& name);
 float clipLength(const std::string& clip); float clipSpeed(const std::string& clip); // natural ground speed, m/s
 void applyClip(Rig& r, const std::string& clip, float t, float w = 1); // w < 1 blends from the current pose; in place: horizontal travel removed
-std::unique_ptr<Model> skin(Rig& r, const std::vector<vec3>* prev = nullptr, std::vector<vec3>* keep = nullptr);
+std::unique_ptr<Model> skin(Rig& r, const std::vector<vec3>* prev = nullptr, std::vector<vec3>* keep = nullptr, const std::function<void(Model&)>& tailor = {});
 float footing(const std::string& avatar, const std::string& clip); // lowest point of the clip
 std::unique_ptr<Model> person(const std::string& avatar, const std::string& clip, float t, float dt = 0); // dt > 0 adds a second motion key
 const Model* rider(); // helmeted rider on the cafe racer, in the bike's own space
