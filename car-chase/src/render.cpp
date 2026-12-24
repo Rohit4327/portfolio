@@ -3,6 +3,24 @@
 #include <pmmintrin.h>
 #include <xmmintrin.h>
 
+// The renderer asks for noise several times at every point it hits, so here all eight corners are hashed at once. Same values as in core.h.
+#ifdef __AVX2__
+#include <immintrin.h>
+static inline float noise8(vec3 p) {
+  float fx = std::floor(p.x), fy = std::floor(p.y), fz = std::floor(p.z), x = p.x - fx, y = p.y - fy, z = p.z - fz; x = x * x * (3 - 2 * x); y = y * y * (3 - 2 * y); z = z * z * (3 - 2 * z);
+  const u32 X = u32(int(fx)) * 73856093u, Y = u32(int(fy)) * 19349663u, Z = u32(int(fz)) * 83492791u; const __m256i vx = _mm256_inserti128_si256(_mm256_castsi128_si256(_mm_set1_epi32(int(X))), _mm_set1_epi32(int(X + 73856093u)), 1), vy = _mm256_set1_epi64x((long long)(u64(Y + 19349663u) << 32 | Y)), vz = _mm256_broadcastsi128_si256(_mm_unpacklo_epi64(_mm_set1_epi32(int(Z)), _mm_set1_epi32(int(Z + 83492791u))));
+  __m256i v = _mm256_xor_si256(_mm256_xor_si256(vx, vy), vz); v = _mm256_xor_si256(v, _mm256_srli_epi32(v, 13)); v = _mm256_mullo_epi32(v, _mm256_set1_epi32(0x5bd1e995)); v = _mm256_xor_si256(v, _mm256_srli_epi32(v, 15)); const __m256 h = _mm256_mul_ps(_mm256_cvtepi32_ps(_mm256_and_si256(v, _mm256_set1_epi32(0xffffff))), _mm256_set1_ps(1.f / 16777215.f));
+  __m128 a = _mm256_castps256_ps128(h), b = _mm256_extractf128_ps(h, 1); a = _mm_add_ps(a, _mm_mul_ps(_mm_sub_ps(b, a), _mm_set1_ps(x))); const __m128 lo = _mm_moveldup_ps(a), hi = _mm_movehdup_ps(a); a = _mm_add_ps(lo, _mm_mul_ps(_mm_sub_ps(hi, lo), _mm_set1_ps(y))); const float n = _mm_cvtss_f32(a), f = _mm_cvtss_f32(_mm_movehl_ps(a, a)); return n + (f - n) * z;
+}
+static inline float fbm8(vec3 p, int o) { float s = 0, a = .5f, n = 0; for (int i = 0; i < o; i++) { s += a * noise8(p); n += a; a *= .5f; p = p * 2.03f + vec3(17.1f, 3.7f, 9.2f); } return s / n; }
+#define vnoise noise8
+#define fbm fbm8
+static inline float puddle8(float x, float z) {
+  float wx = x * .80f + z * .60f, wz = z * .80f - x * .60f; wx += (vnoise(vec3(x * .47f, 11, z * .47f)) - .5f) * 1.0f; wz += (vnoise(vec3(z * .47f, 23, x * .47f)) - .5f) * 1.0f;
+  return vnoise(vec3(wx * .33f, 0, wz * .33f)) * .60f + vnoise(vec3(wx * .66f + wz * .66f, 5, wz * .66f - wx * .66f)) * .28f + vnoise(vec3(wz * 2.3f, 9, wx * 2.3f)) * .12f; }
+#define puddle puddle8
+#endif
+
 // ---- sky -------------------------------------------------------------------
 static vec2 dirToUV(vec3 d) { float u = std::atan2(d.x, -d.z) / TAU + .5f, v = std::acos(clampf(d.y, -1, 1)) * INVPI; return {u, v}; }
 static vec3 uvToDir(float u, float v) { float a = (u - .5f) * TAU, s = std::sin(v * PI); return {s * std::sin(a), std::cos(v * PI), -s * std::cos(a)}; }
