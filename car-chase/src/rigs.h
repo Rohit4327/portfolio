@@ -31,6 +31,7 @@ inline Cam glide(int ci, Curve lead, Curve x, Curve up, Curve fov, float ty = .7
 inline Cam orbit(int ci, float R, float h, Curve deg, float fov, float ty = .6f, float win = .3f) { return [=](Sim& S, float f, float w) { vec3 c = S.cars[ci]->smoothPos(w, win); float a = rad(deg.at(f)); return aim(c + vec3(std::sin(a) * R, h, -std::cos(a) * R), c + vec3(0, ty, 0), fov); }; }
 inline CamKey aimUp(vec3 p, vec3 t, float fov, vec3 up) { vec3 z = norm(p - t), x = norm(cross(up, z)); CamKey q; q.p = p; q.q = toQuat({x, cross(z, x), z, {0, 0, 0}}); q.fov = fov; q.focus = len(p - t); return q; }
 inline Cam top(int ci, Curve h, float fov, float lead = 4, float tilt = .12f, Curve turn = 0.f) { return [=](Sim& S, float f, float w) { Car& c = *S.cars[ci]; vec3 d = c.smoothDir(w, 1.0f); d.y = 0; d = norm(d); float a = rad(turn.at(f)); vec3 u{d.x * std::cos(a) + d.z * std::sin(a), 0, d.z * std::cos(a) - d.x * std::sin(a)}; vec3 b = c.smoothPos(w, .5f) + d * lead; float H = h.at(f); return aimUp(b + vec3(0, H, 0) - d * (H * tilt), b, fov, u); }; }
+inline Cam pull(Cam c, int ci, float least = 9) { return [=](Sim& S, float f, float w) { CamKey k = c(S, f, w); k.focus = std::max(least, len(S.cars[ci]->smoothPos(w, .12f) - k.p)); return k; }; } // focus stays on a car, so whoever stands by the lens goes soft
 inline Cam roll(Cam c, float deg) { return [=](Sim& S, float f, float w) { CamKey k = c(S, f, w); k.q = k.q * axisAngle({0, 0, 1}, rad(deg)); return k; }; }
 // ---- people
 inline float yawTo(vec3 d) { return std::atan2(d.x, d.z); }
