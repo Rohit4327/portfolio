@@ -16,7 +16,8 @@ bool Sky::load(const std::string& file, int maxW) {
   for (int pass = 0; pass < 2; pass++) for (int y = 0; y < h; y++) { float v = (y + .5f) / h; if (std::fabs(v - by) > .05f) continue; float dO = TAU / w * PI / h * std::sin(v * PI);
     for (int x = 0; x < w; x++) { vec3 d = uvToDir((x + .5f) / w, v); float c = dot(d, sunDirMap); float* p = &px[3 * (size_t(y) * w + x)];
       if (!pass) { if (c < R && c > R2) { ring += vec3(p[0], p[1], p[2]); rw++; } }
-      else if (c >= R) { vec3 q{p[0], p[1], p[2]}, b = ring / std::max(rw, 1.f); vec3 ex = vmax(q - b, vec3(0.f)); sunE0 += ex * dO; vec3 k = b * (1.f + 1.5f * sqr((c - R) / (1 - R))); p[0] = k.x; p[1] = k.y; p[2] = k.z; } } }
+      else if (c >= R) { vec3 q{p[0], p[1], p[2]}, b = ring / std::max(rw, 1.f); vec3 ex = vmax(q - b, vec3(0.f)); sunE0 += ex * dO; float t = std::acos(clampf(c, -1, 1)) / rad(3.2f); vec3 e = d - sunDirMap * c, rim{0, 0, 0}; if (dot(e, e) > 1e-10f) { e = norm(e); for (float g : {3.35f, 3.6f, 3.9f}) { vec2 q2 = dirToUV(sunDirMap * std::cos(rad(g)) + e * std::sin(rad(g))); const float* o = &px[3 * (size_t(clampf(q2.y * h, 0, h - 1)) * w + std::min(w - 1, int((q2.x - std::floor(q2.x)) * w)))]; rim += vec3(o[0], o[1], o[2]) / 3.f; } } else rim = b; vec3 k = mix(b, rim, smooth(0, 1, t)) * (1.f + 1.5f * sqr(1 - t)); // meets the sky around it without a seam
+        p[0] = k.x; p[1] = k.y; p[2] = k.z; } } }
   lw = 64; lh = 32; lo.assign(lw * lh * 3, 0); std::vector<float> n(lw * lh, 0); vec3 a{0, 0, 0}; float aw = 0;
   for (int y = 0; y < h; y++) { float sw = std::sin((y + .5f) / h * PI); for (int x = 0; x < w; x++) { int i = (y * lh / h) * lw + x * lw / w; float* p = &px[3 * (size_t(y) * w + x)]; for (int c = 0; c < 3; c++) lo[3 * i + c] += p[c]; n[i]++; if (y < h / 2) { a += vec3(p[0], p[1], p[2]) * sw; aw += sw; } } }
   auto soft = [](vec3 q) { return mix(vec3(lum(q)), q, .60f); }; for (int i = 0; i < lw * lh; i++) { vec3 q = soft(vec3(lo[3 * i], lo[3 * i + 1], lo[3 * i + 2]) / n[i]); for (int c = 0; c < 3; c++) lo[3 * i + c] = q[c]; } avg = soft(a / aw); return true;
@@ -210,8 +211,9 @@ static void shadePrimary(const Ctx& c, PState& p, vec3 o, vec3 d, bool hit, Hit 
     if (!hit) { media(1e5f); applyHaze(c, o, d, 1e5f, p.time, p, r, sq, id); p.L += p.thr * k.look(d); vec3 a = vexp(k.blur(d) * -1.f); if (!p.aov) { p.alb += aThr * vec3(1 - a.x, 1 - a.y, 1 - a.z); p.nrm += -d * .3f; p.aov = true; p.depth = 1e5f; } return; }
     dist += h.t; Surf s; surface(c, h, o, d, p.time, dist, true, S.f(), s); vec3 V = -d; if (p.uid == -3) { p.wp = s.P; p.wd = dist; p.uid = s.in->stat ? -2 : s.in->uid; }
     if (s.flags & MF_GLASS) { // thin window: reflect or pass straight through
+      if (panes < 2) media(h.t); if (h.t > 1.5f) applyHaze(c, o, d, h.t, p.time, p, r, sq, id); // the air in front of the pane
       float F = schlick(.045f, std::fabs(dot(s.N, d))); F = std::min(1.f, 2 * F / (1 + F)); if (dot(s.N, k.sunDir) > 0) { vec3 H = norm(V + k.sunDir); p.L += p.thr * k.sunE * std::min(60.f, D_ggx(sat(dot(s.N, H)), .02f) * .25f * F); }
-      if (panes++ < 2) { media(h.t); vec3 q = reflect(d, s.N); if (dot(q, s.Ng) < 0) q = reflect(d, s.Ng); iq.push_back({s.P + s.Ng * s.eps, q, p.thr * F, p.time, dist, id, true}); if (!p.aov) { p.alb += aThr * F; p.nrm += s.N * .5f; if (panes == 1) p.depth = dist; } }
+      if (panes++ < 2) { vec3 q = reflect(d, s.N); if (dot(q, s.Ng) < 0) q = reflect(d, s.Ng); iq.push_back({s.P + s.Ng * s.eps, q, p.thr * F, p.time, dist, id, true}); if (!p.aov) { p.alb += aThr * F; p.nrm += s.N * .5f; if (panes == 1) p.depth = dist; } }
       vec3 tr = mix(vec3(1, 1, 1), s.base, sat(s.opacity * 1.2f)) * (1 - F) * .94f; p.L += p.thr * s.emis; p.thr = p.thr * tr; aThr = aThr * tr; if (maxc(aThr) < .02f) { if (!p.aov) { p.nrm += s.N * .5f; p.aov = true; } return; } o = s.P + d * (s.eps * 2); hit = trace1(R.top, o, d, 1e5f, p.time, h); continue; }
     media(h.t); { vec3 o2 = o; applyHaze(c, o2, d, h.t, p.time, p, r, sq, id); }
     p.L += p.thr * s.emis; float nv = std::max(1e-3f, dot(s.N, V)); vec3 so = s.P + s.Ng * s.eps;
