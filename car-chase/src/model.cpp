@@ -37,7 +37,7 @@ static void alphaFilter(const RTCFilterFunctionNArguments* a) {
 }
 static void neverFilter(const RTCFilterFunctionNArguments* a) { for (unsigned i = 0; i < a->N; i++) a->valid[i] = 0; }
 
-void Model::commit(bool dynamic, RTCBuildQuality q) {
+void Model::commit(bool dynamic, RTCBuildQuality q) { static const bool dry = getenv("CHASE_DRY"); if (dry) { bounds(); return; } /* measuring only, nothing will be drawn */
   initEmbree(); if (bvh) rtcReleaseScene(bvh); bvh = rtcNewScene(gDev); bounds();
   if (dynamic) rtcSetSceneFlags(bvh, RTC_SCENE_FLAG_DYNAMIC); rtcSetSceneBuildQuality(bvh, dynamic ? RTC_BUILD_QUALITY_LOW : q);
   for (auto& p : prims) {

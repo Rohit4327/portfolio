@@ -176,6 +176,11 @@ inline float vnoise(vec3 p) {
 }
 inline float fbm(vec3 p, int o) { float s = 0, a = .5f, n = 0; for (int i = 0; i < o; i++) { s += a * vnoise(p); n += a; a *= .5f; p = p * 2.03f + vec3(17.1f, 3.7f, 9.2f); } return s / n; }
 
+inline float puddle(float x, float z) { // where rain collects on the paving, 0..1; compare with puddleLine for the wetness of the day
+  float wx = x * .80f + z * .60f, wz = z * .80f - x * .60f; wx += (vnoise(vec3(x * .47f, 11, z * .47f)) - .5f) * 1.0f; wz += (vnoise(vec3(z * .47f, 23, x * .47f)) - .5f) * 1.0f;
+  return vnoise(vec3(wx * .33f, 0, wz * .33f)) * .60f + vnoise(vec3(wx * .66f + wz * .66f, 5, wz * .66f - wx * .66f)) * .28f + vnoise(vec3(wz * 2.3f, 9, wx * 2.3f)) * .12f; }
+inline float puddleLine(float wet) { return mix(1.05f, .28f, wet); }
+
 struct Timer { std::chrono::steady_clock::time_point t = std::chrono::steady_clock::now(); double s() const { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); } };
 template <class F> void parfor(int n, F f, int grain = 1) { tbb::parallel_for(tbb::blocked_range<int>(0, n, grain), [&](const tbb::blocked_range<int>& r) { for (int i = r.begin(); i != r.end(); i++) f(i); }); }
 std::string dataDir();

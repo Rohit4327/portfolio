@@ -1,10 +1,10 @@
 // render.h - CPU path tracer: Embree for rays, OIDN for denoising, world-space radiance cache for multi-bounce light.
 #pragma once
 #include "model.h"
-struct Inst { const Model* m = nullptr; std::vector<mat34> key{mat34{}}; vec3 tint{1, 1, 1}; bool stat = false; float glow = 1, brake = 0, head = 0; int uid = -1; // emission scale, brake lights, headlights; uid: same object from frame to frame, or -1
+struct Inst { const Model* m = nullptr; std::vector<mat34> key{mat34{}}; vec3 tint{1, 1, 1}; bool stat = false; float glow = 1, brake = 0, head = 0, grime = 0; int uid = -1; // emission scale, brake lights, headlights, road dirt (negative on wheels); uid: same object from frame to frame, or -1
   mat34 at(float t) const { if (key.size() == 1) return key[0]; float f = t * (key.size() - 1); int i = std::min(int(f), int(key.size()) - 2); return mlerp(key[i], key[i + 1], f - i); } };
 struct Light { vec3 p, dir{0, -1, 0}, I; float r = .05f, cosIn = -1, cosOut = -1, range = 60; }; // I: radiant intensity
-struct CamKey { vec3 p; quat q; float fov = 40; float focus = 10; }; // vertical fov in degrees, camera looks down -Z
+struct CamKey { vec3 p; quat q; float fov = 40; float focus = 10; int rig = 0, on = -1, sub = -1; }; // vertical fov in degrees, camera looks down -Z
 struct Sky {
   int w = 0, h = 0; std::vector<float> px; std::vector<float> lo; int lw = 0, lh = 0; float yaw = 0, gain = 1; vec3 tint{1, 1, 1};
   vec3 sunDirMap{0, 1, 0}, sunE0{0, 0, 0}; vec3 sunDir{0, 1, 0}, sunE{0, 0, 0}; float sunRad = .0085f; vec3 avg{0, 0, 0};
@@ -34,7 +34,7 @@ struct FrameSettings {
 struct Seen { vec3 p; float dist = 0, tau = 0; int uid = -3; }; // the surface at a pixel near mid-shutter; uid -2 is static ground truth, -3 sky
 struct Film { int w = 0, h = 0; std::vector<vec3> hdr, albedo, normal; std::vector<float> depth; std::vector<Seen> seen; };
 struct Renderer {
-  Sky sky; Smoke smoke; GroundMap skid; GICache gi; std::vector<Inst> stat, dyn; std::vector<Light> lights; RTCScene top = nullptr; std::vector<RTCGeometry> statG; FrameSettings fs; std::vector<const Inst*> ids; float groundY = 0;
+  Sky sky; Smoke smoke; GroundMap skid; GICache gi; std::vector<Inst> stat, dyn; std::vector<Light> lights; RTCScene top = nullptr; std::vector<RTCGeometry> statG; FrameSettings fs; std::vector<const Inst*> ids; float groundY = 0, clock = 0; std::vector<vec4> rings; /* the river moves with the clock, a ring is where something heavy went in: x, z, when, how hard */
   double tTrace = 0, tDenoise = 0;
   void setStatic(std::vector<Inst> s); // geometry that never moves
   void build();                         // top level BVH for the current dynamic instances
@@ -45,6 +45,6 @@ struct Renderer {
   void accumulate(Film& f, int most); // blend the last finished frame along each surface's motion
   CamKey camAt(float t) const; bool sees(vec3 a, vec3 b, float t) const; /* nothing solid between two points at a moment of the shutter */ void lightSmoke(float sigma); // sun through the smoke itself and past the buildings
 };
-struct Grade { float exposure = 1, contrast = 1.10f, sat = 1.04f, teal = .35f, bloom = .06f, streak = .14f, grain = .022f, vignette = .32f, ca = .0012f, fade = 1, flash = 0; vec3 gain{1.05f, 1.f, .90f}; vec3 sunScreen{0, 0, -1}; /* xy in 0..1, z visibility */ float ghosts = 1; u32 seed = 0; float letter = 0; float shakeBlur = 0; };
+struct Grade { float exposure = 1, contrast = 1.10f, sat = 1.04f, teal = .9f, bloom = .06f, streak = .14f, grain = .022f, vignette = .32f, ca = .0012f, fade = 1, flash = 0; vec3 gain{1.02f, 1.f, .975f}; float stone = .58f; std::vector<vec4> drops; /* water on the front glass: x, y, radius in picture heights, how clear */ vec3 sunScreen{0, 0, -1}; /* xy in 0..1, z visibility */ float ghosts = 1; u32 seed = 0; float letter = 0; float shakeBlur = 0; };
 float meter(const Film& f, float key = .17f); // exposure that puts the scene's log average at key
 void postProcess(const Film& f, const Grade& g, int W, int H, std::vector<u8>& rgb);

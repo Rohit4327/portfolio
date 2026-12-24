@@ -20,3 +20,4 @@ std::unique_ptr<Town> buildTunnel();
 std::unique_ptr<Town> buildHills();
 std::unique_ptr<Town> buildSteps();                       // the scalinata: church, six flights, lower town and the tunnel mouth
 std::unique_ptr<Model> plankRamp(float w, float l, float h); // roadworks ramp rising toward +Z, origin at its foot
+inline float rampY(float u) { return u * (.437f + .563f * u); } // starts shallow and steepens, the way stunt crews build them
