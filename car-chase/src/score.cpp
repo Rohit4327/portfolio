@@ -41,7 +41,7 @@ struct Synth { size_t N; Stereo drums, low, tune, air, wet, clapw; std::vector<f
 // ---- the takes
 struct Take { Stereo s; double lead = 0; float have[10] = {}; std::vector<float> loud; }; // lead: how late its first beat is in the file; have: energy per octave; loud: level of each bar
 struct Source { const char* name; double lead; };
-const Source TAKES[] = {{"street", 0}, {"rave", -.019}, {"hybrid", .017}, {"techno", .078}};
+const Source TAKES[] = {{"street", 0}, {"rave", -.019}, {"hybrid", .017}, {"techno", .078}, {"tunnel", -.022}, {"standoff", -.005}};
 bool readWav(const std::string& p, Stereo& o) { FILE* f = fopen(p.c_str(), "rb"); if (!f) return false; std::vector<uint8_t> b; uint8_t t[65536]; size_t n; while ((n = fread(t, 1, sizeof t, f)) > 0) b.insert(b.end(), t, t + n); fclose(f); if (b.size() < 44 || memcmp(b.data(), "RIFF", 4)) return false; auto u4 = [&](size_t i) { uint32_t v; memcpy(&v, &b[i], 4); return v; }; auto u2 = [&](size_t i) { uint16_t v; memcpy(&v, &b[i], 2); return v; }; int fmt = 1, ch = 2, bits = 16; for (size_t i = 12; i + 8 <= b.size();) { size_t len = u4(i + 4); if (!memcmp(&b[i], "fmt ", 4) && i + 24 <= b.size()) { fmt = u2(i + 8); ch = u2(i + 10); bits = u2(i + 22); if (u4(i + 12) != uint32_t(SR)) return false; if (fmt == 0xFFFE) fmt = u2(i + 32); }
     if (!memcmp(&b[i], "data", 4)) { len = std::min(len, b.size() - i - 8); size_t w = bits / 8, m = len / (w * ch); o = Stereo(m); const uint8_t* d = &b[i + 8]; for (size_t k = 0; k < m; k++) for (int c = 0; c < 2; c++) { const uint8_t* q = d + (k * ch + std::min(c, ch - 1)) * w; float x; if (fmt == 3) memcpy(&x, q, 4); else if (w == 2) x = int16_t(q[0] | q[1] << 8) / 32768.f; else x = (int32_t(uint32_t(q[0]) << 8 | uint32_t(q[1]) << 16 | uint32_t(q[2]) << 24) >> 8) / 8388608.f; (c ? o.R : o.L)[k] = x; } return true; } i += 8 + len + (len & 1); } return false; }
 void octaves(const Stereo& s, size_t a, size_t b, double* e) { for (int k = 0; k < 10; k++) { BQ f = BQ::bp(31.25f * float(1 << k), 1.41f); double z = 0; for (size_t i = a; i < b; i++) { float y = f((s.L[i] + s.R[i]) * .5f); z += y * y; } e[k] = z; } }
@@ -70,31 +70,31 @@ void score(const Reel& R, Stereo& out) { Deck d(out.size()); if (!d.load()) { fp
     // the town asleep: the club is three streets away, and somebody keeps opening the door
     {0, 5.5, "street", 6, -14, CUT, 170, 520}, {5.5, .5, "street", 20, -9.5, CUT}, {6, 1.5, "street", 12, -13, CUT, 560, 1300}, {7.5, .5, "street", 26, -9.5, CUT}, {8, 1.5, "street", 14, -13, CUT, 1400, 9000}, {9.5, .5, "street", 30, -9.5, STUT},
     // the alley
-    {10, 16, "street", 16, -10}, {26, 3, "street", 33, -12, STUT},
+    {10, 16, "street", 16, -10}, {26, 3, "street", 33, -13, STUT},
     // the market
-    {29, 15, "techno", 16, -10, THROW},
+    {29, 15, "techno", 16, -10.5, THROW},
     // the long street: half the speed, twice the weight
     {44, 8, "hybrid", 16, -9.5}, {52, 2, "hybrid", 30, -9.5, STOP},
-    // the river, and the climb to the square
-    {54, 10, "techno", 40, -10.5}, {64, 3, "rave", 13, -12, THROW},
-    // the square: five of them
-    {67, 20, "rave", 16, -9.5, THROW},
-    // the arcade
-    {87, 10, "techno", 20, -10, STOP},
+    // the river: the kick drops out and leaves the engines alone with it, then the climb to the square
+    {54, 5, "hybrid", 32, -14}, {59, 4, "hybrid", 36, -13}, {54, 9, "techno", 40, -19, CUT, 0, 0, 1600, 260}, {63, 4, "rave", 12, -12, THROW},
+    // the square. The melody waits until there are five of them
+    {67, 8, "rave", 16, -9.5}, {75, 2, "rave", 30, -9.5}, {77, 10, "rave", 32, -9.5, THROW},
+    // the arcade: heard through the arches
+    {87, 10, "techno", 20, -11, STOP, 1100, 15000},
     // the steps
     {97, 11, "hybrid", 40, -10, STUT},
     // the tunnel
-    {108, 13, "hybrid", 20, -10, THROW},
+    {108, 12, "tunnel", 16, -10}, {120, 1, "tunnel", 31, -10, STUT},
     // the embankment, with two explosions in the middle of it
-    {121, 7, "rave", 16, -9.5, CUT}, {128, 4, "rave", 12, -11, STUT}, {132, 7, "rave", 24, -9.5, STOP},
-    // the roadblock
-    {139, 7, "hybrid", 33, -14, CUT}, {146, 5, "rave", 11, -11, THROW}, {154, 6, "hybrid", 40, -9, THROW},
+    {121, 7, "rave", 32, -9.5, CUT}, {128, 4, "rave", 12, -12, STUT}, {132, 7, "rave", 42, -9.5, STOP},
+    // the roadblock: strings, a climb of five bars, nothing at all while the car is in the air, and everything when it lands
+    {139, 7, "standoff", 12, -15, CUT}, {146, 5, "standoff", 22, -11.5, CUT}, {154, 6, "standoff", 29, -9, THROW},
     // the hills
     {160, 16, "rave", 32, -9.5, THROW},
     {176, 11.5, "rave", 0, -13, CUT, 6000, 500}};
   for (auto& p : P) d.play(p);
   d.hush(28.75, 29); d.hush(66.75, 67); d.hush(150.75, 154); d.slow(R);
-  for (double b : {5.5, 7.5, 9.5}) s.boom(at(b), .55f); for (double b : {10., 29., 44., 54., 67., 87., 97., 108., 121., 132., 139., 154., 160.}) s.boom(at(b), .8f);
+  s.boom(1.7, .5f); /* the title lands */ for (double b : {5.5, 7.5, 9.5}) s.boom(at(b), .55f); for (double b : {10., 29., 44., 54., 67., 87., 97., 108., 121., 132., 139., 154., 160.}) s.boom(at(b), .8f);
   s.build(26, 28.75, .8f); s.build(64.5, 66.75, .8f); s.riser(at(42), at(44), .8f); s.riser(at(52), at(54), .7f); s.riser(at(85), at(87), .7f); s.riser(at(95), at(97), .7f); s.riser(at(106), at(108), .8f); s.riser(at(119), at(121), .8f); s.build(148.5, 150.75, .9f); s.falls(at(151), 4.5f, .9f); s.riser(at(158.5), at(160), .8f);
   for (auto& q : R.scenes) if (!q.black) for (size_t i = 1; i < q.rate.size(); i++) if (q.rate[i] < .62f && (q.rate[i - 1] >= .62f || i == 1)) { size_t j = i; float lo = 1; while (j < q.rate.size() && q.rate[j] < .62f) lo = std::min(lo, q.rate[j++]); double len = (j - i) / double(CR); if (len > .9) s.bend(q.t0 + i / double(CR), len, unit((.72f - lo) / .3f)); i = j; }
   // the bus: takes, hall and joins together, then a little glue
