@@ -1,8 +1,21 @@
 # VELENO
 
+[![A green saloon in mid air over a roadblock, against a low sun](stills/jump.jpg)](veleno_web.mp4)
+
+**[Watch the film](veleno_web.mp4)** (5:00, web version, 48 MB)
+
 A five minute car chase film made entirely in C++. One acid green saloon, four pursuers, one Italian old town that has had a very bad morning.
 
 There is no game engine, no video editor and no generated footage. The program builds the town, simulates the cars and crashes, traces the light for all 7,200 frames, and synthesises the engines, impacts and score.
+
+| | |
+| --- | --- |
+| ![The car bursts through a market stall](stills/market.jpg) | ![An SUV pushes the car along the river](stills/riverside.jpg) |
+| ![Five identical cars drift around a statue, seen from above](stills/piazza.jpg) | ![A pursuer flips over a fountain](stills/fountain.jpg) |
+| ![An SUV rolls down a flight of steps](stills/stairs.jpg) | ![The car races out of a tunnel as an SUV tumbles behind it](stills/tunnel.jpg) |
+| ![An SUV flies over the car in front of an explosion](stills/blast.jpg) | ![Three of the green cars leave through a cypress avenue at sunset](stills/hills.jpg) |
+
+These are frames from the film, not retouched.
 
 ## How it works
 
@@ -14,9 +27,9 @@ There is no game engine, no video editor and no generated footage. The program b
 | Cars and people | `vehicle.*`, `phys.*`, `people.*` | Car preparation, Jolt Physics driving and collisions, pedestrians and the rider |
 | Shots | `shots.cpp`, `shots2.cpp`, `rigs.h`, `sim.*`, `film.*` | 104 shots and four credit cards: blocking, cameras, stunts, smoke, sparks, debris, explosions |
 | Sound | `sound.*`, `fx.cpp`, `score.cpp`, `audio.*`, `dsp.h` | Engines, tyres, impacts, glass, water, ambience and a full score, all synthesised and mixed from the camera's position |
-| Final edit | `cut.cpp` | Checks every frame, joins picture and sound, builds the breakdown reel |
+| Final edit | `cut.cpp` | Checks every frame, balances the contrast of every shot, joins picture and sound, builds the breakdown reel |
 
-Picture: 24 frames a second, 2.39:1, traced at 1280 x 536 with 5 samples a pixel, denoised, sharpened and enlarged to 1920 x 804. A frame takes about 4.5 seconds on a four core server processor without a graphics card, so the whole film takes about nine hours.
+Picture: 24 frames a second, 2.39:1, traced at 1280 x 536 with 5 samples a pixel, denoised, sharpened and enlarged to 1920 x 804. A frame takes about 3.4 seconds on a four core server processor without a graphics card, so the whole film takes about seven hours.
 
 ## Build
 
