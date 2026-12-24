@@ -32,6 +32,7 @@ struct Synth { size_t N; Stereo drums, low, tune, air, wet, clapw; std::vector<f
   static float clampF(float x, float a, float b) { return x < a ? a : x > b ? b : x; }
   void riser(double t0, double t1, float v) { long i0 = std::lround(t0 * SR), n = long((t1 - t0) * SR); SVF a, b; Saw s, u; float g; for (long i = 0; i < n; i++) { float x = float(i) / n; g = x * x * v; float f = 240 * std::pow(34.f, x); a(r.n(), f, 1.4f); b(r.n(), f * 1.05f, 1.4f); float w = 87.3f * std::pow(4.f, x), y = (s(w) + u(w * 1.008f)) * .10f * (.7f + .3f * std::sin(TWOPI * x * x * 34)); air.put(i0 + i, (a.bd * .34f + y) * g, (b.bd * .34f + y) * g); wet.put(i0 + i, a.bd * .12f * g, b.bd * .12f * g); } }
   void falls(double t, float len, float v) { long i0 = std::lround(t * SR); int n = int(len * SR); SVF a, b; for (int i = 0; i < n; i++) { float x = float(i) / n, g = (1 - x) * (1 - x) * v; float f = 9000 * std::pow(.03f, x); a(r.n(), f, 1.1f); b(r.n(), f, 1.1f); air.put(i0 + i, a.bd * .30f * g, b.bd * .30f * g); } }
+  void bend(double t, double len, float v) { long i0 = std::lround(t * SR); double ph = 0; int n = int(std::min(2.4, len + .5) * SR); for (int i = 0; i < n; i++) { float x = i / SR; ph += (31 + 52 * std::exp(-x / .35f)) / SR; float y = std::sin(TWOPI * float(ph - std::floor(ph))) * std::min(1.f, x / .03f) * std::exp(-x / .8f) * std::min(1.f, (n - i) / (.2f * SR)) * .62f * v; air.put(i0 + i, y, y); } falls(t, .9f, .5f * v); double up = std::min(.7, len * .45); riser(t + len - up, t + len, .75f * v); } // time slows down: the floor drops away, and something pulls it back up to speed
   void boom(double t, float v) { long i0 = std::lround(t * SR); double ph = 0; for (int i = 0; i < int(2.6f * SR); i++) { float x = i / SR; ph += (33 + 60 * std::exp(-x / .12f)) / SR; float y = std::tanh(std::sin(TWOPI * float(ph - std::floor(ph))) * std::exp(-x / .75f) * 1.6f) * .75f * v; drums.put(i0 + i, y, y); } crash(t, .8f * v); }
   void build(double b0, double b1, float v) { double len = b1 - b0; for (double x = 0; x < len * 16 - 1e-6;) { double u = x / (len * 16); snare(at(b0) + x * S16, float(v * (.35 + .65 * u))); x += u < .25 ? 4 : u < .5 ? 2 : u < .8 ? 1 : .5; } riser(at(b0), at(b1), v); }
   void finish(Stereo& out) { for (double k : kicks) { if (k < 0) continue; long i0 = std::lround(k * SR); for (int i = -96; i < int(.30f * SR); i++) { long j = i0 + i; if (j < 0 || j >= long(N)) continue; float x = i / SR, g = x < 0 ? .5f : .06f + .94f * ease(.015f, .26f, x); pump[j] = std::min(pump[j], g); } }
@@ -40,7 +41,7 @@ struct Synth { size_t N; Stereo drums, low, tune, air, wet, clapw; std::vector<f
 // ---- the takes
 struct Take { Stereo s; double lead = 0; float have[10] = {}; std::vector<float> loud; }; // lead: how late its first beat is in the file; have: energy per octave; loud: level of each bar
 struct Source { const char* name; double lead; };
-const Source TAKES[] = {{"rave", -.019}, {"hybrid", .017}, {"techno", .078}};
+const Source TAKES[] = {{"street", 0}, {"rave", -.019}, {"hybrid", .017}, {"techno", .078}};
 bool readWav(const std::string& p, Stereo& o) { FILE* f = fopen(p.c_str(), "rb"); if (!f) return false; std::vector<uint8_t> b; uint8_t t[65536]; size_t n; while ((n = fread(t, 1, sizeof t, f)) > 0) b.insert(b.end(), t, t + n); fclose(f); if (b.size() < 44 || memcmp(b.data(), "RIFF", 4)) return false; auto u4 = [&](size_t i) { uint32_t v; memcpy(&v, &b[i], 4); return v; }; auto u2 = [&](size_t i) { uint16_t v; memcpy(&v, &b[i], 2); return v; }; int fmt = 1, ch = 2, bits = 16; for (size_t i = 12; i + 8 <= b.size();) { size_t len = u4(i + 4); if (!memcmp(&b[i], "fmt ", 4) && i + 24 <= b.size()) { fmt = u2(i + 8); ch = u2(i + 10); bits = u2(i + 22); if (u4(i + 12) != uint32_t(SR)) return false; if (fmt == 0xFFFE) fmt = u2(i + 32); }
     if (!memcmp(&b[i], "data", 4)) { len = std::min(len, b.size() - i - 8); size_t w = bits / 8, m = len / (w * ch); o = Stereo(m); const uint8_t* d = &b[i + 8]; for (size_t k = 0; k < m; k++) for (int c = 0; c < 2; c++) { const uint8_t* q = d + (k * ch + std::min(c, ch - 1)) * w; float x; if (fmt == 3) memcpy(&x, q, 4); else if (w == 2) x = int16_t(q[0] | q[1] << 8) / 32768.f; else x = (int32_t(uint32_t(q[0]) << 8 | uint32_t(q[1]) << 16 | uint32_t(q[2]) << 24) >> 8) / 8388608.f; (c ? o.R : o.L)[k] = x; } return true; } i += 8 + len + (len & 1); } return false; }
 void octaves(const Stereo& s, size_t a, size_t b, double* e) { for (int k = 0; k < 10; k++) { BQ f = BQ::bp(31.25f * float(1 << k), 1.41f); double z = 0; for (size_t i = a; i < b; i++) { float y = f((s.L[i] + s.R[i]) * .5f); z += y * y; } e[k] = z; } }
@@ -66,18 +67,18 @@ struct Deck { size_t N; Stereo mus, hall; std::map<std::string, Take> T; explici
 
 void score(const Reel& R, Stereo& out) { Deck d(out.size()); if (!d.load()) { fprintf(stderr, "the takes are missing, the film stays without music\n"); return; } Synth s(out.size()); auto at = [](double b, double k = 0) { return Synth::at(b, k); };
   const std::vector<Part> P = {
-    // the town asleep, with the music behind a door that keeps opening
-    {0, 5.5, "techno", 2, -13, CUT, 150, 420}, {5.5, .5, "techno", 24, -9.5, CUT}, {6, 1.5, "techno", 8, -13, CUT, 440, 650}, {7.5, .5, "techno", 26, -9.5, CUT}, {8, 1.5, "techno", 10, -13, CUT, 680, 1500}, {9.5, .5, "techno", 28, -9.5, STUT},
+    // the town asleep: the club is three streets away, and somebody keeps opening the door
+    {0, 5.5, "street", 6, -14, CUT, 170, 520}, {5.5, .5, "street", 20, -9.5, CUT}, {6, 1.5, "street", 12, -13, CUT, 560, 1300}, {7.5, .5, "street", 26, -9.5, CUT}, {8, 1.5, "street", 14, -13, CUT, 1400, 9000}, {9.5, .5, "street", 30, -9.5, STUT},
     // the alley
-    {10, 8, "techno", 16, -10}, {18, 8, "techno", 40, -10}, {26, 3, "techno", 12, -11, STUT, 900, 9000},
+    {10, 16, "street", 16, -10}, {26, 3, "street", 33, -12, STUT},
     // the market
-    {29, 15, "rave", 16, -10, THROW},
-    // the long street
-    {44, 10, "hybrid", 16, -10, STOP},
+    {29, 15, "techno", 16, -10, THROW},
+    // the long street: half the speed, twice the weight
+    {44, 8, "hybrid", 16, -9.5}, {52, 2, "hybrid", 30, -9.5, STOP},
     // the river, and the climb to the square
-    {54, 10, "techno", 24, -10}, {64, 3, "rave", 13, -12, THROW},
+    {54, 10, "techno", 40, -10.5}, {64, 3, "rave", 13, -12, THROW},
     // the square: five of them
-    {67, 20, "rave", 32, -9.5, THROW},
+    {67, 20, "rave", 16, -9.5, THROW},
     // the arcade
     {87, 10, "techno", 20, -10, STOP},
     // the steps
@@ -95,5 +96,6 @@ void score(const Reel& R, Stereo& out) { Deck d(out.size()); if (!d.load()) { fp
   d.hush(28.75, 29); d.hush(66.75, 67); d.hush(150.75, 154); d.slow(R);
   for (double b : {5.5, 7.5, 9.5}) s.boom(at(b), .55f); for (double b : {10., 29., 44., 54., 67., 87., 97., 108., 121., 132., 139., 154., 160.}) s.boom(at(b), .8f);
   s.build(26, 28.75, .8f); s.build(64.5, 66.75, .8f); s.riser(at(42), at(44), .8f); s.riser(at(52), at(54), .7f); s.riser(at(85), at(87), .7f); s.riser(at(95), at(97), .7f); s.riser(at(106), at(108), .8f); s.riser(at(119), at(121), .8f); s.build(148.5, 150.75, .9f); s.falls(at(151), 4.5f, .9f); s.riser(at(158.5), at(160), .8f);
+  for (auto& q : R.scenes) if (!q.black) for (size_t i = 1; i < q.rate.size(); i++) if (q.rate[i] < .62f && (q.rate[i - 1] >= .62f || i == 1)) { size_t j = i; float lo = 1; while (j < q.rate.size() && q.rate[j] < .62f) lo = std::min(lo, q.rate[j++]); double len = (j - i) / double(CR); if (len > .9) s.bend(q.t0 + i / double(CR), len, unit((.72f - lo) / .3f)); i = j; }
   // the bus: takes, hall and joins together, then a little glue
   Stereo fx(out.size()); s.finish(fx); Room hall(3.2f, 1.7f, 5200, .02f, 6); float e = 0, l, r; const float up = 1 - fall(.012f), dn = 1 - fall(.16f); for (size_t i = 0; i < out.size(); i++) { hall(d.hall.L[i], d.hall.R[i], l, r); float x = d.mus.L[i] + l * .8f + fx.L[i] * .62f, y = d.mus.R[i] + r * .8f + fx.R[i] * .62f, k = std::max(std::fabs(x), std::fabs(y)); e += (k - e) * (k > e ? up : dn); float g = e > .5f ? std::pow(e / .5f, -.45f) : 1; out.L[i] += std::tanh(x * g * 1.05f); out.R[i] += std::tanh(y * g * 1.05f); } }

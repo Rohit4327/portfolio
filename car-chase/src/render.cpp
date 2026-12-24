@@ -227,6 +227,9 @@ static void applySmoke(const Ctx& c, vec3 o, vec3 d, float t, PState& p, Rng& r,
 static void shadePrimary(const Ctx& c, PState& p, vec3 o, vec3 d, bool hit, Hit h, Sampler& S, u32 id, std::vector<ShRay>& sq, std::vector<InRay>& iq) {
   Renderer& R = c.R; Rng& r = S.r; const Sky& k = R.sky; float dist = 0; vec3 aThr{1, 1, 1}; bool smokeDone = false; int panes = 0;
   auto media = [&](float t) { if (!smokeDone) { vec3 a0 = p.alb; applySmoke(c, o, d, t, p, r, sq, id); if (!p.aov) p.alb = a0; } };
+  auto tiled = [&](const Hit& q) { const Inst& in = *R.ids[q.inst]; return (in.m->mats[in.m->prims[q.geom].mat].flags & MF_TILES) != 0; };
+  if (hit && tiled(h)) { const float pa = c.cone / .75f, px = .235f / (pa * h.t); if (px < 7) { // a clay tile two pixels wide would snap into focus as the camera nears; a lens lets neighbours blur into each other and gives the relief its contrast slowly
+      const Inst& in = *R.ids[h.inst]; p.wp = o + d * h.t; p.wd = h.t; p.uid = in.stat ? -2 : in.uid; float k2 = 1.35f * pa * (1 - smooth(3.5f, 7.f, px)); vec3 X = norm(cross(d, std::fabs(d.y) > .95f ? vec3(1, 0, 0) : vec3(0, 1, 0))), Y = cross(X, d), d2 = norm(d + X * ((r.f() + r.f() - 1) * k2) + Y * ((r.f() + r.f() - 1) * k2)); Hit q; if (trace1(R.top, o, d2, 1e5f, p.time, q) && std::fabs(q.t - h.t) < .03f * h.t && tiled(q)) { h = q; d = d2; } } }
   for (int pass = 0; pass < 10; pass++) {
     if (!hit) { media(1e5f); applyHaze(c, o, d, 1e5f, p.time, p, r, sq, id); p.L += p.thr * k.look(d); vec3 a = vexp(k.blur(d) * -1.f); if (!p.aov) { p.alb += aThr * vec3(1 - a.x, 1 - a.y, 1 - a.z); p.nrm += -d * .3f; p.aov = true; p.depth = 1e5f; } return; }
     dist += h.t; Surf s; surface(c, h, o, d, p.time, dist, true, S.f(), s); vec3 V = -d; if (p.uid == -3) { p.wp = s.P; p.wd = dist; p.uid = s.in->stat ? -2 : s.in->uid; }

@@ -6,7 +6,7 @@
 
 A five minute car chase film made entirely in C++. One acid green saloon, four pursuers, one Italian old town that has had a very bad morning.
 
-There is no game engine, no video editor and no generated footage. The program builds the town, simulates the cars and crashes, traces the light for all 7,200 frames, and synthesises the engines, impacts and score.
+There is no game engine, no video editor and no generated footage. The program builds the town, simulates the cars and crashes, traces the light for all 7,200 frames, and synthesises the engines and impacts. The electronic score was played by an open source music model running on the same machine, then arranged and mixed to the cut in C++.
 
 | | |
 | --- | --- |
@@ -24,12 +24,16 @@ These are frames from the film, not retouched.
 | Renderer | `render.*`, `texture.*`, `model.*` | Path tracer on Embree with sun, sky, lamps, fire light, glass, wet ground, haze, motion blur and depth of field, cleaned up by Open Image Denoise |
 | Lens and grade | `post.cpp`, `title.cpp` | Sharpening, bloom, flare, streaks, film curve, colour grade, grain, lettering, number plates |
 | Sets | `city.*` | Old town, market street, piazza, river quays, stairs, road tunnel and hill road, all placed by code |
-| Cars and people | `vehicle.*`, `phys.*`, `people.*` | Car preparation, Jolt Physics driving and collisions, pedestrians and the rider |
-| Shots | `shots.cpp`, `shots2.cpp`, `rigs.h`, `sim.*`, `film.*` | 104 shots and four credit cards: blocking, cameras, stunts, smoke, sparks, debris, explosions |
-| Sound | `sound.*`, `fx.cpp`, `score.cpp`, `audio.*`, `dsp.h` | Engines, tyres, impacts, glass, water, ambience and a full score, all synthesised and mixed from the camera's position |
+| Cars | `vehicle.*`, `drive.cpp`, `phys.*`, `damage.cpp` | Real bodies on four springs with limited grip, so weight, lean, slides and landings come out of the physics. Jolt Physics handles the wrecks. Panels fold and glass breaks where the car was hit |
+| People | `people.*` | Pedestrians and the rider |
+| Camera | `camera.cpp`, `rigs.h` | Hand held, tracking arm, bolted mount, drone: each one lags, buzzes and gets knocked the way the real thing would |
+| Shots | `shots.cpp`, `shots2.cpp`, `sim.*`, `film.*` | 120 shots and four credit cards: blocking, stunts, smoke, sparks, spray, embers, debris, explosions |
+| Audit | `audit.cpp` | Measures every shot: grip, slides, wheels off the road, cars inside things, crashes without a hit, and how much the camera moves |
+| Sound | `sound.*`, `fx.cpp`, `audio.*`, `dsp.h` | Engines, tyres, impacts, glass, water and ambience, all synthesised and heard from the camera's position |
+| Score | `score.cpp`, `music/` | Cuts the takes to the film's bars, matches their tone, and writes the joins, builds, silences and slow motion |
 | Final edit | `cut.cpp` | Checks every frame, balances the contrast of every shot, joins picture and sound, builds the breakdown reel |
 
-Picture: 24 frames a second, 2.39:1, traced at 1280 x 536 with 5 samples a pixel, denoised, sharpened and enlarged to 1920 x 804. A frame takes about 3.4 seconds on a four core server processor without a graphics card, so the whole film takes about seven hours.
+Picture: 24 frames a second, 2.39:1, traced at 1440 x 603 with 4 samples a pixel plus what earlier frames already know, denoised, sharpened and enlarged to 1920 x 804. A frame takes about five seconds on a four core server processor without a graphics card, so the whole film takes about ten hours.
 
 ## Build
 
@@ -74,10 +78,16 @@ $OUT/film sheet stills.jpg -w 640 -n 3 a5 p4 t5
 Render every frame. It skips finished frames, so you can stop and start it freely:
 
 ```bash
-$OUT/film shoot frames -w 1280 -ow 1920 -spp 5 '*'
+$OUT/film shoot frames -w 1440 -ow 1920 -spp 4 '*'
 ```
 
-Make the sound:
+Check the physics and the camera of every shot in half a minute, without tracing any light:
+
+```bash
+CHASE_DRY=1 $OUT/film audit
+```
+
+The score needs its takes first. Each file in `music/` is one request for [ACE-Step 1.5](https://huggingface.co/ACE-Music/Ace-Step1.5), played with [acestep.cpp](https://github.com/ServeurpersoCom/acestep.cpp). Put the results in `data/music` as 48 kHz, 24 bit WAV files under the same names. Then make the sound:
 
 ```bash
 $OUT/sound tracks tracks.bin && $OUT/sound mix tracks.bin mix.wav
@@ -92,7 +102,7 @@ $OUT/cut check frames && $OUT/cut make frames mix.wav veleno.mp4
 Take a few shots apart into geometry, colour, raw light and clean light, and wipe through the layers:
 
 ```bash
-$OUT/film layers layers -w 1280 -ow 1920 -spp 5 m3 b10
+$OUT/film layers layers -w 1440 -ow 1920 -spp 4 m3 b10
 ```
 
 ```bash

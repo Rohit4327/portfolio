@@ -106,6 +106,17 @@ Nine avatars and their motion clips from [Microsoft Rocketbox](https://github.co
 
 Picture and sound are encoded with [FFmpeg](https://ffmpeg.org) and x264.
 
+## Music
+
+The takes were played on the same machine by [ACE-Step 1.5](https://huggingface.co/ACE-Music/Ace-Step1.5), an open source music model. The requests are in `music/`. Choosing, arranging and mixing them happens in `score.cpp`.
+
+| Part | By | Licence |
+| --- | --- | --- |
+| [ACE-Step 1.5](https://huggingface.co/ACE-Music/Ace-Step1.5), code and weights | ACE Studio and StepFun | MIT |
+| [acestep.cpp](https://github.com/ServeurpersoCom/acestep.cpp) and its [converted weights](https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF) | the acestep.cpp authors | MIT |
+| [GGML](https://github.com/ggml-org/ggml) | the ggml authors | MIT |
+| [Qwen3 Embedding](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B), reads the request | Alibaba Cloud | Apache 2.0 |
+
 ## Original work
 
-The story, camera work, city, roads, tunnel, vehicle physics setup, crashes, smoke, fire, lighting, grade, sound effects and music were written in code for this film. No recorded or generated audio is used, and no footage from any existing film.
+The story, camera work, city, roads, tunnel, vehicle physics setup, crashes, smoke, fire, lighting, grade and sound effects were written in code for this film. No recorded sound is used, and no footage or music from any existing film.

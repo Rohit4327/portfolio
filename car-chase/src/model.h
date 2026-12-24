@@ -3,7 +3,7 @@
 #include <embree4/rtcore.h>
 #include "texture.h"
 enum MatFlags : u32 {
-  MF_ALPHATEST = 1, MF_GLASS = 2, MF_PAINT = 4, MF_WEATHER = 8, MF_WET = 16, MF_NOSHADOW = 32, MF_STONE = 64, MF_WATER = 128, MF_BRAKE = 256, MF_HEAD = 512, MF_LEAF = 1024, MF_CLOTH = 2048, MF_TERRAIN = 4096, MF_LOOSE = 8192 /* no courses or joints: the texture may be shuffled so it never repeats */, MF_BANK = 16384 /* river wall with tide marks */, MF_SQUARE = 32768 /* cobbles in fields between bands of pale stone */
+  MF_ALPHATEST = 1, MF_GLASS = 2, MF_PAINT = 4, MF_WEATHER = 8, MF_WET = 16, MF_NOSHADOW = 32, MF_STONE = 64, MF_WATER = 128, MF_BRAKE = 256, MF_HEAD = 512, MF_LEAF = 1024, MF_CLOTH = 2048, MF_TERRAIN = 4096, MF_LOOSE = 8192 /* no courses or joints: the texture may be shuffled so it never repeats */, MF_BANK = 16384 /* river wall with tide marks */, MF_SQUARE = 32768 /* cobbles in fields between bands of pale stone */, MF_TILES = 65536 /* roof tiles: relief that a lens cannot resolve from far away */
 };
 struct Material {
   std::string name; vec3 base{1, 1, 1}; float metal = 0, rough = 1, coat = 0, coatRough = .02f, normScale = 1, alphaCut = .5f, opacity = 1, flake = 0;
