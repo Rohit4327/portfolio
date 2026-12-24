@@ -154,6 +154,7 @@ static vec3 radianceAt(const Ctx& c, const Surf& s, vec3 d, float time, Rng& r) 
 static vec3 indirect(const Ctx& c, vec3 o, vec3 d, float time, float dist, bool mirror, Rng& r, vec3* alb = nullptr) {
   Hit h; if (!trace1(c.R.top, o, d, 1e5f, time, h)) { if (alb) *alb = {1, 1, 1}; return mirror ? c.R.sky.look(d) : c.R.sky.blur(d); }
   Surf s; surface(c, h, o, d, time, dist + h.t, mirror, r.f(), s); if (alb) *alb = s.base; vec3 L = radianceAt(c, s, d, time, r);
+  if (!mirror && !s.in->stat) L = mix(vec3(lum(L)), L, .2f) * .55f; // tamed colour bleed: a sunlit lime green car would otherwise paint every wall it passes
   if (c.fs.haze > 0 && h.t > 20) { float T = std::exp(-c.fs.haze * h.t); L = L * T + c.R.sky.avg * c.R.sky.gain * (1 - T); } return L;
 }
 
