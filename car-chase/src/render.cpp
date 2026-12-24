@@ -88,11 +88,15 @@ static void surface(const Ctx& c, const Hit& h, vec3 o, vec3 d, float time, floa
   mat34 x = in.at(time), it = invTranspose(x); s.in = &in; s.flags = m.flags; s.P = o + d * h.t; s.eps = 2e-4f + 1.5e-5f * (h.t + len(s.P));
   vec3 a = p.P[i[0]], e1 = p.P[i[1]] - a, e2 = p.P[i[2]] - a; vec3 ng = cross(e1, e2); vec3 n = p.N[i[0]] * w + p.N[i[1]] * h.u + p.N[i[2]] * h.v;
   s.Ng = norm(it.dir(ng)); s.N = norm(it.dir(n)); if (dot(s.Ng, s.N) < 0) s.Ng = -s.Ng; if (dot(s.Ng, d) > 0) { s.Ng = -s.Ng; s.N = -s.N; } if (dot(s.N, d) > -.02f) s.N = norm(s.N - d * (dot(s.N, d) + .02f));
-  vec3 base = m.base; s.metal = m.metal; s.rough = m.rough; s.coat = m.coat; s.coatRough = m.coatRough; s.emis = m.emis * ((m.flags & MF_BRAKE) ? in.brake : (m.flags & MF_HEAD) ? in.head : in.glow); s.opacity = m.opacity; vec2 uv{0, 0}; float lod = 0;
+  vec3 base = m.base; s.metal = m.metal; s.rough = m.rough; s.coat = m.coat; s.coatRough = m.coatRough; s.emis = m.emis * ((m.flags & MF_BRAKE) ? in.brake : (m.flags & MF_HEAD) ? in.head : in.glow); s.opacity = m.opacity; vec2 uv{0, 0}; float lod = 0, band = 9, along = 0;
   if (!p.UV.empty()) {
     vec2 t0 = p.UV[i[0]], t1 = p.UV[i[1]] - t0, t2 = p.UV[i[2]] - t0; uv = t0 + t1 * h.u + t2 * h.v; uv = {uv.x * m.uvScale.x + m.uvOff.x, uv.y * m.uvScale.y + m.uvOff.y};
     float ua = std::fabs(t1.x * t2.y - t1.y * t2.x) * std::fabs(m.uvScale.x * m.uvScale.y), wa = len(cross(x.dir(e1), x.dir(e2))); float cw = c.cone * dist / std::max(.12f, -dot(s.N, d));
     float k = ua > 0 && wa > 0 ? std::sqrt(ua / wa) * cw : 0; auto L = [&](int id) { const Tex& t = *gTex[id]; return k > 0 ? std::log2(std::max(1e-6f, k * std::sqrt(float(t.w) * t.h))) - (detail ? .35f : -.6f) : 0.f; };
+    if (m.flags & MF_SQUARE) { // each field is laid in its own direction; around the statue the bands form a wheel
+      float X = s.P.x, Z = s.P.z, r = std::sqrt(X * X + Z * Z); int cell; if (r < 21) { float n = r < 10.4f ? 8 : 16, a = (std::atan2(Z, X) / TAU + .5f) * n + .5f; cell = int(a) % int(n) + (r < 10.4f ? 50 : 100); float ring = std::min(std::fabs(r - 10.4f), 21 - r), ray = std::fabs(a - std::round(a)) * TAU * r / n; band = std::min(ring, ray); along = ring < ray ? a / n * TAU * r : r; }
+      else { float gx = X / 9.4f + .5f, gz = Z / 9.4f + .5f; cell = 1000 + int(std::floor(gx)) * 37 + int(std::floor(gz)) * 101; float bx = std::fabs(gx - std::round(gx)) * 9.4f, bz = std::fabs(gz - std::round(gz)) * 9.4f; band = std::min(r - 21, std::min(bx, bz)); along = r - 21 < std::min(bx, bz) ? std::atan2(Z, X) * 21 : bx < bz ? Z : X; }
+      float t = u2f(hash32(u32(cell) * 7919u + 3u)) * TAU, C = std::cos(t), N = std::sin(t); auto rot = [&](vec2 q) { return vec2{q.x * C - q.y * N, q.x * N + q.y * C}; }; uv = rot(uv); t1 = rot(t1); t2 = rot(t2); }
     if (m.flags & MF_LOOSE) { float q = vnoise(vec3(uv.x * .62f + 9, uv.y * .62f + 4, (h.inst % 61) * 1.7f)) * 6 + .22f * vnoise(vec3(uv.x * 5, uv.y * 5, 3)), f = q - std::floor(q); auto to = [&](int n) { u32 j = hash32(u32(int(q) + n) * 7919u + 13u); return vec2{uv.x + u2f(j), uv.y + u2f(hash32(j))}; };
       if (!(m.flags & MF_STONE)) uv = to(f + (dither - .5f) * .3f > .5f); else { float b = smooth(.25f, .75f, f); vec2 A = to(0), Z = to(1); if (b > 0 && b < 1) { float l = L(m.tBase) + 1; b = texSample(m.tBase, A, l, dither).y * (1 - b) > texSample(m.tBase, Z, l, dither).y * b ? 0.f : 1.f; } uv = b < .5f ? A : Z; } } // where two patches meet, whole stones win over mortar
     if (m.tBase >= 0) { vec4 q = texSample(m.tBase, uv, L(m.tBase), dither); base = base * q.xyz(); s.opacity *= q.w; }
@@ -101,6 +105,9 @@ static void surface(const Ctx& c, const Hit& h, vec3 o, vec3 d, float time, floa
     if (detail && m.tNorm >= 0 && ua > 0) { lod = L(m.tNorm); vec4 q = texSample(m.tNorm, uv, lod, dither); float f = 1.f / (t1.x * t2.y - t2.x * t1.y); vec3 T = x.dir(e1 * t2.y - e2 * t1.y) * f, B = x.dir(e2 * t1.x - e1 * t2.x) * f; T = norm(T - s.N * dot(T, s.N)); vec3 b2 = cross(s.N, T); if (dot(b2, B) < 0) b2 = -b2;
       float nx = (q.x * 2 - 1) * m.normScale, ny = -(q.y * 2 - 1) * m.normScale, nz = std::max(.15f, q.z * 2 - 1); vec3 nn = norm(T * nx + b2 * ny + s.N * nz); if (dot(nn, d) < -.01f) s.N = nn; }
   }
+  if (band < .27f) { // travertine slabs: dark joints, pits, foot-worn middle
+    float q = along / 1.15f + 500, f = std::min(q - std::floor(q), std::ceil(q) - q) * 1.15f, tone = u2f(hash32(u32(int(q)) * 31u + u32(int(s.P.x * .1f + s.P.z * .1f + 99)))), n = vnoise(vec3(s.P.x * 1.7f, 6, s.P.z * 1.7f)), pit = smooth(.70f, .80f, vnoise(s.P * 47.f)) * smooth(.4f, .7f, vnoise(s.P * 3.1f));
+    base = vec3(.355f, .322f, .262f) * ((.62f + .30f * tone + .34f * n) * (.86f + .28f * vnoise(s.P * 19.f)) * (1 - .55f * pit) * mix(.42f, 1.f, std::min(smooth(.006f, .022f, f), smooth(.272f, .245f, band))) * (1.08f - .5f * band)); s.rough = .70f; if (detail) s.N = norm(s.Ng + vec3(vnoise(s.P * 13.f) - .5f, 0, vnoise(s.P * 13.f + vec3(7, 0, 3)) - .5f) * .16f); }
   if (!p.C.empty()) { vec4 q = unpackCol(p.C[i[0]]), q1 = unpackCol(p.C[i[1]]), q2 = unpackCol(p.C[i[2]]); base = base * (q.xyz() * w + q1.xyz() * h.u + q2.xyz() * h.v); }
   if (m.flags & MF_PAINT) base = base * in.tint;
   if (m.flags & MF_WEATHER) { // stains, rain streaks and splash grime on plaster
