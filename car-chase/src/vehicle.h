@@ -11,4 +11,4 @@ struct VehiclePose { vec3 p{0, 0, 0}; quat q; float spin = 0, spinRate = 0, stee
 struct Dent { float t; vec3 c, d; float R, depth; u32 seed; }; // in the car's own space: when, where, which way in, how wide and how deep
 const Model* batter(const Vehicle& v, const std::vector<Dent>& dents, float t); void batterReset(); // the body with its dents at that moment, or null while it is whole
 vec3 crushed(const std::vector<Dent>& dents, float t); bool lampOut(const std::vector<Dent>& dents, float t, vec3 lamp); // how far a wreck has folded towards what it hit; whether a lamp died
-void addVehicle(std::vector<Inst>& out, const Vehicle& v, const std::vector<VehiclePose>& keys, vec3 tint, float brake, float head, const Model* body = nullptr, u32 missingWheels = 0, float dt = 1.f / 48, int uid = -1, float grime = 0);
+void addVehicle(std::vector<Inst>& out, const Vehicle& v, const std::vector<VehiclePose>& keys, vec3 tint, float brake, float head, const Model* body = nullptr, u32 missingWheels = 0, float dt = 1.f / 48, int uid = -1, float grime = 0, float hot = 0);
