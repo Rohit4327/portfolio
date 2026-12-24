@@ -12,9 +12,9 @@ There is no game engine, no video editor and no generated footage. The program b
 | Lens and grade | `post.cpp`, `title.cpp` | Sharpening, bloom, flare, streaks, film curve, colour grade, grain, lettering, number plates |
 | Sets | `city.*` | Old town, market street, piazza, river quays, stairs, road tunnel and hill road, all placed by code |
 | Cars and people | `vehicle.*`, `phys.*`, `people.*` | Car preparation, Jolt Physics driving and collisions, pedestrians and the rider |
-| Shots | `shots.cpp`, `shots2.cpp`, `rigs.h`, `sim.*`, `film.*` | 108 shots: blocking, cameras, stunts, smoke, sparks, debris, explosions |
+| Shots | `shots.cpp`, `shots2.cpp`, `rigs.h`, `sim.*`, `film.*` | 104 shots and four credit cards: blocking, cameras, stunts, smoke, sparks, debris, explosions |
 | Sound | `sound.*`, `fx.cpp`, `score.cpp`, `audio.*`, `dsp.h` | Engines, tyres, impacts, glass, water, ambience and a full score, all synthesised and mixed from the camera's position |
-| Final edit | `cut.cpp` | Checks every frame, then joins picture and sound |
+| Final edit | `cut.cpp` | Checks every frame, joins picture and sound, builds the breakdown reel |
 
 Picture: 24 frames a second, 2.39:1, traced at 1280 x 536 with 5 samples a pixel, denoised, sharpened and enlarged to 1920 x 804. A frame takes about 4.5 seconds on a four core server processor without a graphics card, so the whole film takes about nine hours.
 
@@ -75,3 +75,15 @@ Check the frames and assemble the film:
 ```bash
 $OUT/cut check frames && $OUT/cut make frames mix.wav veleno.mp4
 ```
+
+Take a few shots apart into geometry, colour, raw light and clean light, and wipe through the layers:
+
+```bash
+$OUT/film layers layers -w 1280 -ow 1920 -spp 5 m3 b10
+```
+
+```bash
+$OUT/cut peel frames layers mix breakdown.mp4 m3 b10
+```
+
+The breakdown needs the separate sound tracks, so mix them first with `$OUT/sound mix tracks.bin mix.wav stems`.

@@ -270,6 +270,18 @@ void Renderer::render(Film& f) {
     float is = 1.f / spp; for (const PState& p : P) { vec3 L = finite3(p.L) ? p.L : vec3(0.f); f.hdr[p.px] += L * is; f.albedo[p.px] += p.alb * is; f.normal[p.px] += p.nrm * is; f.depth[p.px] += p.depth * is; Seen& e = f.seen[p.px]; if (std::fabs(p.time - .5f) < std::fabs(e.tau - .5f)) e = {p.wp, p.wd, p.time, p.uid}; } });
   tTrace = tm.s();
 }
+// Bare geometry for the breakdown reel: grey clay in plain light with every triangle edge about a pixel wide, moving things in green.
+size_t Renderer::triangles() const { size_t n = 0; for (auto* l : {&stat, &dyn}) for (auto& i : *l) for (auto& p : i.m->prims) n += p.tris(); return n; }
+void Renderer::clay(Film& f) const {
+  const int W = fs.w, H = fs.h, Q = 3; f.w = W; f.h = H; f.hdr.assign(size_t(W) * H, vec3(0.f)); f.depth.assign(size_t(W) * H, 1e5f); const CamKey k = camAt(.5f); const float th = std::tan(rad(k.fov) * .5f); const vec3 sun = maxc(sky.sunE) > 0 ? sky.sunDir : norm(vec3(.3f, .9f, .2f));
+  auto dir = [&](float x, float y) { return rot(k.q, vec3{(x / W * 2 - 1) * th * W / H, (1 - y / H * 2) * th, -1}); };
+  parfor(H, [&](int y) { for (int x = 0; x < W; x++) { vec3 sum{0, 0, 0}; for (int q = 0; q < Q * Q; q++) { const float X = x + (q % Q + .5f) / Q, Y = y + (q / Q + .5f) / Q; const vec3 d = norm(dir(X, Y)), air = mix(vec3(.105f, .115f, .13f), vec3(.045f, .05f, .06f), sat(d.y * 2.5f)); Hit h; if (!trace1(top, k.p, d, 1e5f, .5f, h, true)) { sum += air; continue; }
+      const Inst& in = *ids[h.inst]; const Prim& p = in.m->prims[h.geom]; const u32* i = &p.I[size_t(h.prim) * 3]; const mat34 M = in.at(.5f); auto at = [&](int j) { return M.pt(p.P1.empty() ? p.P[i[j]] : mix(p.P[i[j]], p.P1[i[j]], .5f)); }; const vec3 a = at(0), e1 = at(1) - a, e2 = at(2) - a, n = cross(e1, e2); const float nn = std::max(1e-20f, dot(n, n));
+      auto bary = [&](vec3 r, float* b) { vec3 P = k.p + r * (dot(a - k.p, n) / dot(r, n)) - a; b[1] = dot(cross(P, e2), n) / nn; b[2] = dot(cross(e1, P), n) / nn; b[0] = 1 - b[1] - b[2]; }; float b[3], u[3], v[3], e = 1e9f, hi = 1e9f; bary(d, b); bary(dir(X + .25f, Y), u); bary(dir(X, Y + .25f), v);
+      for (int j = 0; j < 3; j++) { float g = 4 * std::hypot(u[j] - b[j], v[j] - b[j]); if (std::isfinite(g) && g > 0) { e = std::min(e, std::max(0.f, b[j]) / g); hi = std::min(hi, 1 / g); } } const bool live = !in.stat; vec3 m = norm(n); if (dot(m, d) > 0) m = -m;
+      vec3 c = (live ? vec3(.24f, .27f, .20f) : vec3(.24f, .25f, .27f)) * (.30f + .20f * m.y + .75f * sat(dot(m, sun))); c = mix(c, live ? vec3(.42f, .90f, .04f) : vec3(.52f, .58f, .66f), sat(1.15f - e) * sat(hi * .16f) * (live ? .85f : .55f)); sum += mix(air, c, .25f + .75f * std::exp(-h.t * .0030f)); }
+    f.hdr[size_t(y) * W + x] = sum / float(Q * Q); } });
+}
 // Temporal steadying: follow each pixel's surface back one frame and blend the finished picture found there, to calm denoiser flicker.
 static CamKey camOf(const FrameSettings& fs, float t) { if (fs.camKeys < 2) return fs.cam[0]; float f = t * (fs.camKeys - 1); int i = std::min(int(f), fs.camKeys - 2); f -= i; const CamKey &a = fs.cam[i], &b = fs.cam[i + 1]; return {mix(a.p, b.p, f), nlerp(a.q, b.q, f), mix(a.fov, b.fov, f), mix(a.focus, b.focus, f)}; }
 static bool toPix(const CamKey& k, int W, int H, vec3 p, float& x, float& y) { vec3 d = rot(conj(k.q), p - k.p); if (-d.z < .05f) return false; float th = std::tan(rad(k.fov) * .5f), z = -d.z; x = (d.x / (z * th * W / H) * .5f + .5f) * W; y = (.5f - d.y / (z * th) * .5f) * H; return true; }

@@ -40,6 +40,7 @@ struct Renderer {
   void build();                         // top level BVH for the current dynamic instances
   void train(const std::vector<std::array<CamKey, 1>>& cams, int paths, u32 seed);
   void render(Film& f); void denoise(Film& f, int quality = 6);
+  void clay(Film& f) const; size_t triangles() const; // bare geometry with its edges, for the breakdown reel
   struct History { bool ok = false; int w = 0, h = 0; std::vector<vec3> I; std::vector<float> n; std::vector<Seen> seen; FrameSettings fs; std::unordered_map<int, std::vector<mat34>> key; } hist;
   void accumulate(Film& f, int most); // blend the last finished frame along each surface's motion
   CamKey camAt(float t) const; bool sees(vec3 a, vec3 b, float t) const; /* nothing solid between two points at a moment of the shutter */ void lightSmoke(float sigma); // sun through the smoke itself and past the buildings
