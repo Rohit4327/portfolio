@@ -42,7 +42,7 @@ struct Renderer {
   void render(Film& f); void denoise(Film& f, int quality = 6);
   struct History { bool ok = false; int w = 0, h = 0; std::vector<vec3> I; std::vector<float> n; std::vector<Seen> seen; FrameSettings fs; std::unordered_map<int, std::vector<mat34>> key; } hist;
   void accumulate(Film& f, int most); // blend the last finished frame along each surface's motion
-  CamKey camAt(float t) const; void lightSmoke(float sigma); // sun through the smoke itself and past the buildings
+  CamKey camAt(float t) const; bool sees(vec3 a, vec3 b, float t) const; /* nothing solid between two points at a moment of the shutter */ void lightSmoke(float sigma); // sun through the smoke itself and past the buildings
 };
 struct Grade { float exposure = 1, contrast = 1.10f, sat = 1.04f, teal = .35f, bloom = .06f, streak = .14f, grain = .022f, vignette = .32f, ca = .0012f, fade = 1, flash = 0; vec3 gain{1.05f, 1.f, .90f}; vec3 sunScreen{0, 0, -1}; /* xy in 0..1, z visibility */ float ghosts = 1; u32 seed = 0; float letter = 0; float shakeBlur = 0; };
 float meter(const Film& f, float key = .17f); // exposure that puts the scene's log average at key

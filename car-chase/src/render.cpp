@@ -158,6 +158,7 @@ static vec3 indirect(const Ctx& c, vec3 o, vec3 d, float time, float dist, bool 
   if (c.fs.haze > 0 && h.t > 20) { float T = std::exp(-c.fs.haze * h.t); L = L * T + c.R.sky.avg * c.R.sky.gain * (1 - T); } return L;
 }
 
+bool Renderer::sees(vec3 a, vec3 b, float t) const { vec3 d = b - a; float l = len(d); return l < .05f || !occluded(top, a, d / l, l - .03f, t); }
 CamKey Renderer::camAt(float t) const { if (fs.camKeys < 2) return fs.cam[0]; float f = t * (fs.camKeys - 1); int i = std::min(int(f), fs.camKeys - 2); f -= i; const CamKey &a = fs.cam[i], &b = fs.cam[i + 1]; return {mix(a.p, b.p, f), nlerp(a.q, b.q, f), mix(a.fov, b.fov, f), mix(a.focus, b.focus, f)}; }
 void Renderer::setStatic(std::vector<Inst> s) { for (auto g : statG) rtcReleaseGeometry(g); statG.clear(); stat = std::move(s); initEmbree();
   for (auto& i : stat) { i.stat = true; RTCGeometry g = rtcNewGeometry(gDev, RTC_GEOMETRY_TYPE_INSTANCE); rtcSetGeometryInstancedScene(g, i.m->bvh); rtcSetGeometryTimeStepCount(g, 1); rtcSetGeometryTransform(g, 0, RTC_FORMAT_FLOAT3X4_COLUMN_MAJOR, &i.key[0]); rtcCommitGeometry(g); statG.push_back(g); } }
