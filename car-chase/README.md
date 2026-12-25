@@ -4,16 +4,16 @@
 
 **[Watch the film](veleno_web.mp4)** (5:00, web version, 47 MB)
 
-A five minute car chase film made entirely in C++. One acid green saloon, four pursuers, one Italian old town that has had a very bad morning.
+A five minute car chase film made entirely in C++. One acid green saloon, far too many pursuers, and an Italian old town that is having a very bad day.
 
 There is no game engine, no video editor and no generated footage. The program builds the town, simulates the cars and crashes, traces the light for all 7,200 frames, and synthesises the engines and impacts. The electronic score was played by an open source music model running on the same machine, then arranged and mixed to the cut in C++.
 
 | | |
 | --- | --- |
-| ![The car bursts through a market stall](stills/market.jpg) | ![An SUV pushes the car along the river](stills/riverside.jpg) |
+| ![A pursuer flies over the fruit crates in the market](stills/market.jpg) | ![An SUV rams the car along the river](stills/riverside.jpg) |
 | ![Five identical cars drift around a statue, seen from above](stills/piazza.jpg) | ![A pursuer flips over a fountain](stills/fountain.jpg) |
-| ![An SUV rolls down a flight of steps](stills/stairs.jpg) | ![The car races out of a tunnel as an SUV tumbles behind it](stills/tunnel.jpg) |
-| ![An SUV flies over the car in front of an explosion](stills/blast.jpg) | ![Three of the green cars leave through a cypress avenue at sunset](stills/hills.jpg) |
+| ![An SUV loses a wheel as it jumps a flight of steps](stills/stairs.jpg) | ![An SUV rolls through the air above the car in a road tunnel](stills/tunnel.jpg) |
+| ![An SUV flies over the car in front of an explosion](stills/blast.jpg) | ![The green car leads its double down a cypress avenue at sunset](stills/hills.jpg) |
 
 These are frames from the film, not retouched.
 
@@ -72,7 +72,7 @@ $OUT/film list
 ```
 
 ```bash
-$OUT/film sheet stills.jpg -w 640 -n 3 a5 p4 t5
+$OUT/film sheet stills.jpg -w 640 -n 3 a7 p4 t5
 ```
 
 Render every frame. It skips finished frames, so you can stop and start it freely:
