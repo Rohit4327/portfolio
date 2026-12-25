@@ -16,6 +16,7 @@ struct Town {
 };
 const Model* prop(const std::string& name);               // Poly Haven / downloaded model, metres, origin on the ground
 std::unique_ptr<Town> buildTown(bool full = true);
+void mendTown(Town& T);                                   // works.cpp: later repairs, all of them out of reach of the cars
 std::unique_ptr<Town> buildTunnel();
 std::unique_ptr<Town> buildHills();
 std::unique_ptr<Town> buildSteps();                       // the scalinata: church, six flights, lower town and the tunnel mouth

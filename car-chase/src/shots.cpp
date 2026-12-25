@@ -1,7 +1,7 @@
 // shots.cpp - storyboard, first half: opening, alley, market, side street, piazza.
 #include "rigs.h"
 
-Town& theSet(int k) { static std::unique_ptr<Town> T[4]; if (!T[k]) T[k] = k == 0 ? buildTown() : k == 1 ? buildTunnel() : k == 2 ? buildHills() : buildSteps(); return *T[k]; }
+Town& theSet(int k) { static std::unique_ptr<Town> T[4]; if (!T[k]) { T[k] = k == 0 ? buildTown() : k == 1 ? buildTunnel() : k == 2 ? buildHills() : buildSteps(); if (!k) mendTown(*T[0]); } return *T[k]; }
 CamKey aim(vec3 p, vec3 t, float fov, float roll) { vec3 z = norm(p - t), up = std::fabs(z.y) > .985f ? vec3(0, 0, -1) : vec3(0, 1, 0), x = norm(cross(up, z)); CamKey q; q.p = p; q.q = toQuat({x, cross(z, x), z, {0, 0, 0}}) * axisAngle({0, 0, 1}, roll); q.fov = fov; q.focus = len(p - t); return q; }
 static std::unique_ptr<Model> pick(const std::string& file, std::initializer_list<const char*> names) { auto src = loadGLTF(dataDir() + "/ph/" + file + "/" + file + ".gltf", 2048); auto m = std::make_unique<Model>(); if (!src) return m; m->mats = src->mats; for (auto& p : src->prims) for (auto n : names) if (p.name == n) m->prims.push_back(p); m->bounds(); vec3 c = m->box.mid(); m->transform(translate({-c.x, -m->box.lo.y, -c.z})); m->commit(); return m; }
 struct Cafe { vec3 table; std::vector<mat34> chairs; };
